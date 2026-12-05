@@ -2,7 +2,7 @@
 
 Net salary simulator for Portugal, 2026. Enter the gross monthly salary and your situation and see the monthly and yearly net pay, with Segurança Social, IRS withholding and meal allowance broken down.
 
-Live: https://salary-sim.tactical-bible-web.workers.dev
+Live: https://salary-sim.n8b0ur.dev
 
 ## Scope
 

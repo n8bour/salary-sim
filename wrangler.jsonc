@@ -4,4 +4,6 @@
   "assets": {
     "directory": "./dist",
   },
+  "routes": [{ "pattern": "salary-sim.n8b0ur.dev", "custom_domain": true }],
+  "workers_dev": false,
 }
