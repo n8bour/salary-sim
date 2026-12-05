@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08131f" />
+    <title>Salário líquido 2026</title>
+  </head>
+  <body>
+    <header class="masthead">
+      <h1>Salário líquido</h1>
+      <p>Retenção de IRS 2026, Continente, trabalho dependente. Tabelas do Despacho n.º 233-A/2026.</p>
+    </header>
+
+    <main class="workspace">
+      <form id="simulator" class="panel controls" novalidate>
+        <label class="field">
+          <span>Salário bruto mensal</span>
+          <span class="money">
+            <input name="grossMonthly" type="number" min="0" step="0.01" value="1500" inputmode="decimal" />
+            <span aria-hidden="true">€</span>
+          </span>
+          <small class="error" data-error="grossMonthly"></small>
+        </label>
+
+        <fieldset class="field">
+          <legend>Situação familiar</legend>
+          <div class="segmented">
+            <label><input type="radio" name="maritalStatus" value="single" checked /><span>Não casado</span></label>
+            <label><input type="radio" name="maritalStatus" value="married2" /><span>Casado, dois titulares</span></label>
+            <label><input type="radio" name="maritalStatus" value="married1" /><span>Casado, único titular</span></label>
+          </div>
+          <small class="error" data-error="maritalStatus"></small>
+        </fieldset>
+
+        <label class="field">
+          <span>Dependentes</span>
+          <input name="dependents" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" />
+          <small class="error" data-error="dependents"></small>
+        </label>
+
+        <fieldset class="field">
+          <legend>Subsídio de alimentação</legend>
+          <div class="pair">
+            <label class="field">
+              <span class="muted">Por dia</span>
+              <span class="money">
+                <input name="mealPerDay" type="number" min="0" step="0.01" value="0" inputmode="decimal" />
+                <span aria-hidden="true">€</span>
+              </span>
+              <small class="error" data-error="mealPerDay"></small>
+            </label>
+            <label class="field">
+              <span class="muted">Dias no mês</span>
+              <input name="workDays" type="number" min="0" max="23" step="1" value="22" inputmode="numeric" />
+              <small class="error" data-error="workDays"></small>
+            </label>
+          </div>
+          <div class="segmented">
+            <label><input type="radio" name="mealType" value="cash" checked /><span>Dinheiro</span></label>
+            <label><input type="radio" name="mealType" value="card" /><span>Cartão ou vale</span></label>
+          </div>
+          <small class="error" data-error="mealType"></small>
+        </fieldset>
+
+        <label class="switch">
+          <input name="twelfths" type="checkbox" role="switch" />
+          <span class="track" aria-hidden="true"></span>
+          <span>Subsídios de férias e Natal em duodécimos</span>
+        </label>
+      </form>
+
+      <section id="results" class="panel results" aria-live="polite" aria-labelledby="net-label">
+        <h2 id="net-label">Líquido mensal</h2>
+        <output id="net" class="net" for="simulator">0,00 €</output>
+        <p id="annual" class="muted"></p>
+        <p id="invalid" class="error" hidden>Corrija os campos assinalados para ver o resultado.</p>
+
+        <div class="bar" role="img" aria-label="Distribuição do salário bruto">
+          <span class="seg seg-net"></span>
+          <span class="seg seg-ss"></span>
+          <span class="seg seg-irs"></span>
+        </div>
+        <ul id="legend" class="legend"></ul>
+
+        <dl id="breakdown" class="breakdown"></dl>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
