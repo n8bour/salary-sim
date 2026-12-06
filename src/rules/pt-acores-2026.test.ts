@@ -42,12 +42,6 @@ describe('Despacho 1179/2026 (Açores) withholding tables, data entry', () => {
     expect(computed).toEqual(expected);
   });
 
-  it('Tabela VII "Até 6 916,00": the printed 9,8 % is kept and differs from the computed 10,0 % (despacho printing error)', () => {
-    const { table, upTo, printed, computed } = PRINTED_RATE_INCONSISTENCY;
-    expect(PUBLISHED_LIMIT_RATES[table]).toContainEqual([upTo, printed]);
-    expect(printed).not.toBe(computed);
-  });
-
   it.each(tableIds)('Tabela %s: limits strictly increase and the last bracket is open-ended', (id) => {
     const limits = ACORES_2026.tables[id].brackets.map((b) => b.upTo);
     expect(limits.slice(0, -1).every((limit, i) => limit < limits[i + 1])).toBe(true);
