@@ -10,37 +10,109 @@
   <body>
     <header class="masthead">
       <h1>Salário líquido</h1>
-      <p>Retenção de IRS 2026, Continente, trabalho dependente. Tabelas do Despacho n.º 233-A/2026.</p>
+      <p>Retenção de IRS 2026 no Continente, Açores e Madeira, trabalho dependente.</p>
     </header>
 
     <main class="workspace">
       <form id="simulator" class="panel controls" novalidate>
-        <label class="field">
-          <span>Salário bruto mensal</span>
-          <span class="money">
-            <input name="grossMonthly" type="number" min="0" step="0.01" value="1500" inputmode="decimal" />
-            <span aria-hidden="true">€</span>
-          </span>
-          <small class="error" data-error="grossMonthly"></small>
-        </label>
-
-        <fieldset class="field">
-          <legend>Situação familiar</legend>
-          <div class="segmented">
-            <label><input type="radio" name="maritalStatus" value="single" checked /><span>Não casado</span></label>
-            <label><input type="radio" name="maritalStatus" value="married2" /><span>Casado, dois titulares</span></label>
-            <label><input type="radio" name="maritalStatus" value="married1" /><span>Casado, único titular</span></label>
+        <fieldset class="group">
+          <legend>Situação</legend>
+          <div class="field">
+            <span class="label">Região</span>
+            <div class="segmented">
+              <label><input type="radio" name="region" value="continente" checked /><span>Continente</span></label>
+              <label><input type="radio" name="region" value="acores" /><span>Açores</span></label>
+              <label><input type="radio" name="region" value="madeira" /><span>Madeira</span></label>
+            </div>
+            <small class="error" data-error="region"></small>
           </div>
-          <small class="error" data-error="maritalStatus"></small>
+
+          <div class="field">
+            <span class="label">Situação familiar</span>
+            <div class="segmented">
+              <label><input type="radio" name="maritalStatus" value="single" checked /><span>Não casado</span></label>
+              <label><input type="radio" name="maritalStatus" value="married2" /><span>Casado, dois titulares</span></label>
+              <label><input type="radio" name="maritalStatus" value="married1" /><span>Casado, único titular</span></label>
+            </div>
+            <small class="error" data-error="maritalStatus"></small>
+          </div>
+
+          <label class="field">
+            <span>Dependentes</span>
+            <input name="dependents" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" />
+            <small class="error" data-error="dependents"></small>
+          </label>
+
+          <label class="switch">
+            <input name="disabled" type="checkbox" role="switch" />
+            <span class="track" aria-hidden="true"></span>
+            <span>Titular com incapacidade ≥ 60 %</span>
+          </label>
+          <label class="switch">
+            <input name="spouseDisabled" type="checkbox" role="switch" />
+            <span class="track" aria-hidden="true"></span>
+            <span>Cônjuge com incapacidade ≥ 60 %<small class="hint">Só casado, único titular.</small></span>
+          </label>
+          <label class="field">
+            <span>Dependentes com incapacidade ≥ 60 %</span>
+            <input name="disabledDependents" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" />
+            <small class="error" data-error="disabledDependents"></small>
+          </label>
         </fieldset>
 
-        <label class="field">
-          <span>Dependentes</span>
-          <input name="dependents" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" />
-          <small class="error" data-error="dependents"></small>
-        </label>
+        <fieldset class="group">
+          <legend>Rendimentos mensais</legend>
+          <label class="field">
+            <span>Vencimento base</span>
+            <span class="money">
+              <input name="grossMonthly" type="number" min="0" step="0.01" value="1500" inputmode="decimal" />
+              <span aria-hidden="true">€</span>
+            </span>
+            <small class="error" data-error="grossMonthly"></small>
+          </label>
+          <label class="field">
+            <span>Trabalho suplementar</span>
+            <span class="money">
+              <input name="overtime" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal" />
+              <span aria-hidden="true">€</span>
+            </span>
+            <small class="error" data-error="overtime"></small>
+          </label>
+          <label class="field">
+            <span>Outros rendimentos sujeitos a IRS e SS</span>
+            <span class="money">
+              <input name="otherIrsSs" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal" />
+              <span aria-hidden="true">€</span>
+            </span>
+            <small class="error" data-error="otherIrsSs"></small>
+          </label>
+          <label class="field">
+            <span>Outros rendimentos sujeitos só a IRS</span>
+            <span class="money">
+              <input name="otherIrsOnly" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal" />
+              <span aria-hidden="true">€</span>
+            </span>
+            <small class="error" data-error="otherIrsOnly"></small>
+          </label>
+          <label class="field">
+            <span>Rendimentos isentos</span>
+            <span class="money">
+              <input name="otherExempt" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal" />
+              <span aria-hidden="true">€</span>
+            </span>
+            <small class="error" data-error="otherExempt"></small>
+          </label>
+          <label class="field">
+            <span>Taxa de Segurança Social</span>
+            <span class="money">
+              <input name="ssRate" type="number" min="0" max="100" step="0.01" value="11" inputmode="decimal" />
+              <span aria-hidden="true">%</span>
+            </span>
+            <small class="error" data-error="ssRate"></small>
+          </label>
+        </fieldset>
 
-        <fieldset class="field">
+        <fieldset class="group">
           <legend>Subsídio de alimentação</legend>
           <div class="pair">
             <label class="field">
@@ -57,18 +129,39 @@
               <small class="error" data-error="workDays"></small>
             </label>
           </div>
-          <div class="segmented">
-            <label><input type="radio" name="mealType" value="cash" checked /><span>Dinheiro</span></label>
-            <label><input type="radio" name="mealType" value="card" /><span>Cartão ou vale</span></label>
+          <div class="field">
+            <div class="segmented">
+              <label><input type="radio" name="mealType" value="cash" checked /><span>Dinheiro</span></label>
+              <label><input type="radio" name="mealType" value="card" /><span>Cartão ou vale</span></label>
+            </div>
+            <small class="error" data-error="mealType"></small>
           </div>
-          <small class="error" data-error="mealType"></small>
         </fieldset>
 
-        <label class="switch">
-          <input name="twelfths" type="checkbox" role="switch" />
-          <span class="track" aria-hidden="true"></span>
-          <span>Subsídios de férias e Natal em duodécimos</span>
-        </label>
+        <fieldset class="group">
+          <legend>Subsídios de férias e Natal</legend>
+          <label class="field">
+            <span class="visually-hidden">Forma de pagamento</span>
+            <select name="twelfthsShare">
+              <option value="0" selected>Pagos por inteiro em junho e dezembro</option>
+              <option value="0.5">50 % de um subsídio em duodécimos</option>
+              <option value="1">50 % dos dois ou um subsídio inteiro em duodécimos</option>
+              <option value="2">Os dois subsídios em duodécimos</option>
+            </select>
+            <small class="error" data-error="twelfthsShare"></small>
+          </label>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Período</legend>
+          <div class="field">
+            <div class="segmented">
+              <label><input type="radio" name="period" value="regular" checked /><span>Janeiro a outubro e dezembro</span></label>
+              <label><input type="radio" name="period" value="november" /><span>Novembro</span></label>
+            </div>
+            <small class="error" data-error="period"></small>
+          </div>
+        </fieldset>
       </form>
 
       <section id="results" class="panel results" aria-live="polite" aria-labelledby="net-label">
@@ -76,8 +169,9 @@
         <output id="net" class="net" for="simulator">0,00 €</output>
         <p id="annual" class="muted"></p>
         <p id="invalid" class="error" hidden>Corrija os campos assinalados para ver o resultado.</p>
+        <button id="copy" class="copy" type="button">Copiar ligação</button>
 
-        <div class="bar" role="img" aria-label="Distribuição do salário bruto">
+        <div class="bar" role="img" aria-label="Distribuição do rendimento pago">
           <span class="seg seg-net"></span>
           <span class="seg seg-ss"></span>
           <span class="seg seg-irs"></span>
@@ -85,6 +179,8 @@
         <ul id="legend" class="legend"></ul>
 
         <dl id="breakdown" class="breakdown"></dl>
+        <h3 class="subhead">Retenção e custo para a entidade patronal</h3>
+        <dl id="details" class="breakdown"></dl>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

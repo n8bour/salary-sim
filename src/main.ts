@@ -1,6 +1,7 @@
-import { simulate, type Result } from './calc';
-import { CONTINENTE_2026, SS_EMPLOYEE_RATE } from './rules/pt-2026';
+import { simulate, type Input, type Result } from './calc';
+import { RULES } from './rules';
 import { parseInput, type FieldErrors, type RawInput } from './parse';
+import { fillForm, toQuery } from './share';
 import './style.css';
 
 const $ = <T extends HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
@@ -12,21 +13,26 @@ const annualEl = $('#annual');
 const invalidEl = $('#invalid');
 const legend = $('#legend');
 const breakdown = $('#breakdown');
+const details = $('#details');
+const copyButton = $<HTMLButtonElement>('#copy');
+const copyLabel = copyButton.textContent;
 
 const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
 const percent = new Intl.NumberFormat('pt-PT', { style: 'percent', maximumFractionDigits: 1 });
+const rate = new Intl.NumberFormat('pt-PT', { style: 'percent', maximumFractionDigits: 2 });
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const COUNT_MS = 320;
+const COPIED_MS = 1800;
 
 let shownNet = 0;
 let frame = 0;
 
 function readForm(): RawInput {
   const entries = [...new FormData(form)].map(([name, value]) => [name, String(value)]);
-  const fields = Object.fromEntries(entries);
-  const twelfthsShare = fields.twelfths === undefined ? '0' : '2';
-  return { region: 'continente', ssRate: '11', period: 'regular', twelfthsShare, ...fields };
+  return Object.fromEntries(entries);
 }
+
+const defaults = readForm();
 
 function showErrors(errors: FieldErrors): void {
   for (const el of form.querySelectorAll<HTMLElement>('[data-error]')) {
@@ -48,9 +54,9 @@ function animateNet(target: number): void {
   frame = requestAnimationFrame(step);
 }
 
-/** Splits everything the employer pays (salary plus meal allowance) into net, Segurança Social and IRS. */
+/** Splits everything the employer pays (salary, meal allowance, exempt income) into net, Segurança Social and IRS. */
 function renderShares(r: Result): void {
-  const total = r.gross + r.mealExempt + r.mealTaxable || 1;
+  const total = r.gross + r.mealExempt + r.mealTaxable + r.exempt || 1;
   const parts = [
     { key: 'net', label: 'Para si', value: r.net },
     { key: 'ss', label: 'Segurança Social', value: r.socialSecurity },
@@ -87,22 +93,69 @@ function entry(label: string, value: string): [HTMLElement, HTMLElement] {
   return [dt, dd];
 }
 
-function renderBreakdown(r: Result): void {
+/** An `entry` only when `amount` is not zero. */
+const optionalEntry = (label: string, amount: number): HTMLElement[] =>
+  amount === 0 ? [] : entry(label, eur.format(amount));
+
+function renderBreakdown(r: Result, input: Input): void {
   breakdown.replaceChildren(
     ...entry('Bruto mensal', eur.format(r.gross)),
-    ...entry('Subsídio de alimentação isento', eur.format(r.mealExempt)),
-    ...entry('Subsídio de alimentação tributável', eur.format(r.mealTaxable)),
-    ...entry(`Segurança Social (${percent.format(SS_EMPLOYEE_RATE)})`, `−${eur.format(r.socialSecurity)}`),
+    ...optionalEntry('Inclui trabalho suplementar', input.overtime),
+    ...optionalEntry('Inclui outros rendimentos sujeitos a IRS e SS', input.otherIrsSs),
+    ...optionalEntry('Inclui outros rendimentos sujeitos só a IRS', input.otherIrsOnly),
+    ...optionalEntry('Rendimentos isentos', r.exempt),
+    ...optionalEntry('Subsídio de alimentação isento', r.mealExempt),
+    ...optionalEntry('Subsídio de alimentação tributável', r.mealTaxable),
+    ...entry(`Segurança Social (${rate.format(input.ssRate)})`, `−${eur.format(r.socialSecurity)}`),
     ...entry(`IRS retido, tabela ${r.table}`, `−${eur.format(r.irs)}`),
     ...entry('Taxa efetiva de IRS', percent.format(r.effectiveIrsRate)),
   );
 }
 
-function renderResult(r: Result, twelfths: boolean): void {
+/** The bracket's range: "até X €", or "acima de X €" for the last band, whose lower limit is the previous band's. */
+function bracketRange(r: Result, input: Input): string {
+  const { upTo } = r.bracket;
+  if (Number.isFinite(upTo)) return `até ${eur.format(upTo)}`;
+  const bands = RULES[input.region].tables[r.table].brackets;
+  return `acima de ${eur.format(bands[bands.length - 2].upTo)}`;
+}
+
+function renderDetails(r: Result, input: Input): void {
+  details.replaceChildren(
+    ...entry(`Escalão, tabela ${r.table}`, bracketRange(r, input)),
+    ...entry('Taxa marginal', rate.format(r.bracket.rate)),
+    ...entry('Parcela a abater', eur.format(r.bracket.deduction)),
+    ...entry('Parcela por dependente', eur.format(r.bracket.perDependent)),
+    ...entry('Bruto anual', eur.format(r.annualGross)),
+    ...entry('Custo mensal para a entidade patronal', eur.format(r.employerCostMonthly)),
+    ...entry('Custo anual para a entidade patronal', eur.format(r.employerCostAnnual)),
+  );
+}
+
+/** 12 monthly payments plus one per subsídio paid as a lump sum (a half counts as a payment). */
+const paymentCount = (input: Input): number => 12 + Math.ceil(2 - input.twelfthsShare);
+
+function renderResult(r: Result, input: Input): void {
   animateNet(r.net);
-  annualEl.textContent = `${eur.format(r.annualNet)} por ano, em ${twelfths ? 12 : 14} pagamentos`;
+  annualEl.textContent = `${eur.format(r.annualNet)} por ano, em ${paymentCount(input)} pagamentos`;
   renderShares(r);
-  renderBreakdown(r);
+  renderBreakdown(r, input);
+  renderDetails(r, input);
+}
+
+function saveLink(): void {
+  const query = toQuery(readForm(), defaults);
+  history.replaceState(null, '', query ? `?${query}` : location.pathname);
+}
+
+async function copyLink(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    copyButton.textContent = 'Ligação copiada';
+  } catch {
+    copyButton.textContent = 'Não foi possível copiar';
+  }
+  setTimeout(() => (copyButton.textContent = copyLabel), COPIED_MS);
 }
 
 function render(): void {
@@ -110,8 +163,12 @@ function render(): void {
   showErrors(parsed.ok ? {} : parsed.errors);
   results.classList.toggle('is-invalid', !parsed.ok);
   invalidEl.hidden = parsed.ok;
-  if (parsed.ok) renderResult(simulate(parsed.input, CONTINENTE_2026), parsed.input.twelfthsShare > 0);
+  if (!parsed.ok) return;
+  renderResult(simulate(parsed.input, RULES[parsed.input.region]), parsed.input);
+  saveLink();
 }
 
 form.addEventListener('input', render);
+copyButton.addEventListener('click', copyLink);
+fillForm(form, location.search);
 render();
