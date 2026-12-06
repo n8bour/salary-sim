@@ -16,7 +16,7 @@ Live: https://salary-sim.n8b0ur.dev
 - Segurança Social at 11 %, or the rate you enter. The employer rate (23,75 %) is fixed.
 - Meal allowance, cash or card. The cash exempt limit is 6,15 €/day (Portaria n.º 51-B/2026/1). The card limit is 1,7 × the cash limit; only secondary sources state it.
 - Holiday and Christmas subsidies paid as lump sums or partly or fully in twelfths (duodécimos).
-- November 2026 withholding relief (50 % of the withholding, up to the penultimate-bracket limit of each table) for Continente ([Despacho n.º 12523-A/2026](https://diariodarepublica.pt/dr/detalhe/despacho/12523-a-2026-1180337885)), Açores (Despacho n.º 12610-A/2026) and Madeira ([Despacho n.º 434/2026](https://joram.madeira.gov.pt/joram/2serie/Ano%20de%202026/IISerie-196-2026-10-29Supl.pdf)).
+- November 2026 withholding relief (50 % of the withholding, up to the penultimate-bracket limit of each table) for Continente ([Despacho n.º 12523-A/2026](https://diariodarepublica.pt/dr/detalhe/despacho/12523-a-2026-1180337885)), Açores ([Despacho n.º 12610-A/2026](https://diariodarepublica.pt/dr/detalhe/despacho/12610-a-2026-1180906813)) and Madeira ([Despacho n.º 434/2026](https://joram.madeira.gov.pt/joram/2serie/Ano%20de%202026/IISerie-196-2026-10-29Supl.pdf)).
 - Employer cost, annual gross and net, and the withholding bracket used.
 - A share link: the form values are kept in the page address.
 
@@ -50,10 +50,13 @@ npx wrangler deploy
 | Path | Purpose |
 |---|---|
 | `src/rules/types.ts` | Types shared by the rules files |
+| `src/rules/table.ts` | Bracket helper and the penultimate-bracket limit |
 | `src/rules/pt-2026.ts` | Continente tables, Segurança Social and meal allowance values for 2026, with sources |
 | `src/rules/pt-acores-2026.ts` | Açores tables for 2026 |
 | `src/rules/pt-madeira-2026.ts` | Madeira tables for 2026 |
 | `src/rules/index.ts` | Rules by region |
+| `src/rules/*.test.ts` | Table data checked against each despacho's effective-rate column |
+| `src/rules/table-checksum.ts` | Shared helper for those checks |
 | `src/calc.ts` | Calculation, no DOM |
 | `src/parse.ts` | Form input validation |
 | `src/share.ts` | Share link: form values to and from the query string |
