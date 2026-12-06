@@ -6,13 +6,21 @@ Live: https://salary-sim.n8b0ur.dev
 
 ## Scope
 
-- Mainland Portugal (Continente), dependent work (Categoria A), no disability.
-- IRS withholding tables I, II and III from [Despacho n.º 233-A/2026](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho-233-A-2026.pdf).
-- Segurança Social at 11 %.
+- Continente, Açores and Madeira, dependent work (Categoria A).
+- IRS withholding tables I to VII, for holders without and with incapacidade ≥ 60 %:
+  - Continente: [Despacho n.º 233-A/2026](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho-233-A-2026.pdf).
+  - Açores: [Despacho n.º 1179/2026](https://diariodarepublica.pt/dr/detalhe/despacho/1179-2026-1033397644).
+  - Madeira: [Despacho n.º 19/2026](https://joram.madeira.gov.pt/joram/2serie/Ano%20de%202026/IISerie-013-2026-01-20Supl4.pdf).
+- Disability: the holder, the spouse (married, single holder) and dependents with incapacidade ≥ 60 %.
+- Overtime (trabalho suplementar), other income subject to IRS and Segurança Social, other income subject to IRS only, and exempt income.
+- Segurança Social at 11 %, or the rate you enter. The employer rate (23,75 %) is fixed.
 - Meal allowance, cash or card. The cash exempt limit is 6,15 €/day (Portaria n.º 51-B/2026/1). The card limit is 1,7 × the cash limit; only secondary sources state it.
-- Holiday and Christmas subsidies paid as lump sums or in twelfths (duodécimos).
+- Holiday and Christmas subsidies paid as lump sums or partly or fully in twelfths (duodécimos).
+- November 2026 withholding relief (50 % of the withholding, up to the penultimate-bracket limit of each table) for Continente ([Despacho n.º 12523-A/2026](https://diariodarepublica.pt/dr/detalhe/despacho/12523-a-2026-1180337885)), Açores (Despacho n.º 12610-A/2026) and Madeira ([Despacho n.º 434/2026](https://joram.madeira.gov.pt/joram/2serie/Ano%20de%202026/IISerie-196-2026-10-29Supl.pdf)).
+- Employer cost, annual gross and net, and the withholding bracket used.
+- A share link: the form values are kept in the page address.
 
-Not covered: IRS Jovem, disability, Açores and Madeira, self-employment, the yearly IRS settlement.
+Not covered: IRS Jovem, pensions (tables VIII to XI), the n.º 6 multiplier for disabled dependents, past years, self-employment, the yearly IRS settlement.
 
 The result estimates monthly withholding. It is not the final IRS owed.
 
@@ -41,8 +49,14 @@ npx wrangler deploy
 
 | Path | Purpose |
 |---|---|
-| `src/rules/pt-2026.ts` | Legal numbers for 2026, with sources |
+| `src/rules/types.ts` | Types shared by the rules files |
+| `src/rules/pt-2026.ts` | Continente tables, Segurança Social and meal allowance values for 2026, with sources |
+| `src/rules/pt-acores-2026.ts` | Açores tables for 2026 |
+| `src/rules/pt-madeira-2026.ts` | Madeira tables for 2026 |
+| `src/rules/index.ts` | Rules by region |
 | `src/calc.ts` | Calculation, no DOM |
 | `src/parse.ts` | Form input validation |
+| `src/share.ts` | Share link: form values to and from the query string |
 | `src/main.ts` | DOM rendering |
 | `src/calc.test.ts` | Reference cases |
+| `src/parse.test.ts` | Input validation cases |
