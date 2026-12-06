@@ -143,4 +143,53 @@ export const ACORES_2026: RegionRules = {
   disabledSpouse: 135.71,
   /** n.º 5 f): trabalho suplementar, taxa efetiva mensal correspondente a 50 % da do mês. */
   overtimeRateFactor: 0.5,
+  /**
+   * November 2026 relief on rendimentos do trabalho dependente.
+   *
+   * Source: Despacho n.º 12610-A/2026, de 15 de outubro (Ministro de Estado e das Finanças, DR n.º 200/2026,
+   * Suplemento, Série II), ao abrigo do n.º 1 do artigo 99.º-F do Código do IRS:
+   * https://diariodarepublica.pt/dr/detalhe/despacho/12610-a-2026-1180906813
+   * https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/despacho-12610-a-2026.pdf
+   *
+   * Rule: for rendimentos pagos ou colocados à disposição entre 1 e 30 de novembro de 2026 a titulares residentes na
+   * Região Autónoma dos Açores (n.º 4), the withholding computed with the tables of Despacho n.º 1179/2026 is
+   * multiplied by `factor`, unless the monthly remuneration exceeds the upper limit of the penultimate bracket of
+   * the applicable table (n.º 3). From 1 de dezembro the unchanged tables apply again (n.º 7 e 9).
+   */
+  novemberRelief: {
+    /** n.º 2: "aplicável apenas 50 % desse valor" of the retenção computed under Despacho n.º 1179/2026. */
+    factor: 0.5,
+
+    /**
+     * n.º 3: no relief for "cujo valor mensal exceda o limite superior do penúltimo escalão das tabelas de retenção
+     * na fonte aplicáveis". Per table: the second-to-last `upTo` of the Açores tables of Despacho n.º 1179/2026
+     * (the row before "Superior a"). Remuneration equal to the limit still gets the relief ("exceda"). That the
+     * compared value is R, the monthly remuneration used for the table lookup, is an inference: the despacho says
+     * only "valor mensal".
+     */
+    maxRemunerationByTable: {
+      I: 20221,
+      II: 20221,
+      III: 20265,
+      IV: 20468,
+      V: 20468,
+      VI: 20468,
+      VII: 20468,
+    },
+
+    /**
+     * What the factor applies to. n.º 2 halves "o montante da retenção na fonte a efetuar" on the rendimentos paid
+     * in November, and n.º 1 keeps "as demais regras" of Despacho n.º 1179/2026.
+     * - salary: n.º 2.
+     * - overtime: not named in the despacho; [INFERENCE] it is a "rendimento do trabalho dependente" paid in November
+     *   (n.º 1 and n.º 2 of 12610-A/2026), so the factor applies to the retenção computed under the 1179/2026 tables,
+     *   including the overtime rule in n.º 5 f) of that despacho.
+     * - twelfths: not named in the despacho; [INFERENCE] duodécimos are "rendimentos do trabalho dependente ... pagos
+     *   ou colocados à disposição entre 1 e 30 de novembro de 2026", so n.º 1 and n.º 2 apply to them too (n.º 5, on
+     *   a payment including more than one remuneração, points the same way).
+     * The subsídio de Natal (n.º 5) is also covered by the despacho, but the simulator assumes lump subsídios are
+     * paid outside November, so it is not modelled.
+     */
+    covers: { salary: true, overtime: true, twelfths: true },
+  },
 };
