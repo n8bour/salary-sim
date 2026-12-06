@@ -127,7 +127,6 @@ const TABLE_VII: WithholdingTable = {
 };
 
 export const ACORES_2026: RegionRules = {
-  region: 'acores',
   tables: { I: TABLE_I, II: TABLE_II, III: TABLE_III, IV: TABLE_IV, V: TABLE_V, VI: TABLE_VI, VII: TABLE_VII },
   /** Despacho 1179/2026, n.º 5 h): with three or more dependents the marginal rate drops one point, in tables I–VII (alíneas a) e b) do n.º 1). */
   manyDependents: { threshold: 3, rateCut: 0.01 },

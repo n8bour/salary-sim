@@ -17,7 +17,6 @@ export type Bracket = {
 export type WithholdingTable = { id: TableId; brackets: Bracket[] };
 
 export type RegionRules = {
-  region: Region;
   tables: Record<TableId, WithholdingTable>;
   /** n.º 5 h): marginal rate cut with this many dependents or more. */
   manyDependents: { threshold: number; rateCut: number };
