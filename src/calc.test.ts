@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { simulate, type Input } from './calc';
 import { CONTINENTE_2026 } from './rules/pt-2026';
+import { ACORES_2026 } from './rules/pt-acores-2026';
+import { MADEIRA_2026 } from './rules/pt-madeira-2026';
 
 const base: Input = {
   region: 'continente',
@@ -190,12 +192,26 @@ describe('November 2026 relief (Despacho 12523-A/2026)', () => {
     expect(run({ period: 'november', overtime: 200, twelfthsShare: 0.5 }).irs).toBe(93.21);
   });
 
-  it('region without relief (Açores) → 168,17 € in November', () => {
-    const acores = { ...CONTINENTE_2026, region: 'acores' } as const;
-    const r = simulate({ ...base, region: 'acores', period: 'november' }, acores);
-    expect(r.irs).toBe(168.17);
-    expect(r.annualNet).toBe(16335.62);
+  it('Açores (Despacho 12610-A/2026), 1500 €, Tabela I 1212 < R ≤ 1819: (1500 × 16,87 % − 149,83 = 103,22) × 50 % = 51,61 € IRS, net 1500 − 165 − 51,61 = 1283,39 €', () => {
+    const r = simulate({ ...base, region: 'acores', period: 'november' }, ACORES_2026);
+    expect(r.irs).toBe(51.61);
+    expect(r.net).toBe(1283.39);
   });
+
+  it('Madeira (Despacho 434/2026), 1500 €, Tabela I 1201 < R ≤ 1623: (1500 × 17,63 % − 164,31 = 100,14) × 50 % = 50,07 € IRS, net 1500 − 165 − 50,07 = 1284,93 €', () => {
+    const r = simulate({ ...base, region: 'madeira', period: 'november' }, MADEIRA_2026);
+    expect(r.irs).toBe(50.07);
+    expect(r.net).toBe(1284.93);
+  });
+
+  it.each([CONTINENTE_2026, ACORES_2026, MADEIRA_2026])(
+    '$region: relief limit of each table is the upper limit of its penultimate bracket',
+    (rules) => {
+      for (const table of Object.values(rules.tables)) {
+        expect(rules.novemberRelief.maxRemunerationByTable[table.id]).toBe(table.brackets.at(-2)?.upTo);
+      }
+    },
+  );
 });
 
 describe('employer cost', () => {

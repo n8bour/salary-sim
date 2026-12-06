@@ -1,4 +1,3 @@
-import { NOVEMBER_2026_RELIEF } from './rules/pt-2026-november';
 import { MEAL_EXEMPT_CARD_PER_DAY, MEAL_EXEMPT_CASH_PER_DAY, SS_EMPLOYER_RATE } from './rules/pt-2026';
 import type { Region, RegionRules, TableId, WithholdingTable } from './rules/types';
 
@@ -64,7 +63,6 @@ export type Result = {
 
 const SUBSIDIES_PER_YEAR = 2;
 const MONTHS = 12;
-const NOVEMBER_RELIEF_REGIONS: readonly Region[] = NOVEMBER_2026_RELIEF.regions;
 
 /** Round half-up to cents; inputs here are never negative. */
 const roundCents = (value: number): number => Math.round(value * 100 + 1e-6) / 100;
@@ -106,15 +104,12 @@ function withholding(r: number, table: WithholdingTable, input: Input, rules: Re
   return roundCents(Math.max(0, r * line.rate - line.deduction - extras));
 }
 
-/** Despacho 12523-A/2026 n.º 3 and 4: region covered and R not above the table's penultimate-bracket limit. */
-const reliefApplies = (r: number, table: TableId, rules: RegionRules): boolean =>
-  NOVEMBER_RELIEF_REGIONS.includes(rules.region) && r <= NOVEMBER_2026_RELIEF.maxRemunerationByTable[table];
-
 export function simulate(input: Input, rules: RegionRules): Result {
   const table = rules.tables[tableId(input)];
   const meal = mealSplit(input);
   const r = roundCents(input.grossMonthly + input.otherIrsSs + input.otherIrsOnly + meal.taxable);
-  const eligible = reliefApplies(r, table.id, rules);
+  // Each region's November despacho n.º 3: no relief above the table's penultimate-bracket limit.
+  const eligible = r <= rules.novemberRelief.maxRemunerationByTable[table.id];
 
   const regularIrs = withholding(r, table, input, rules);
   const overtimeIrs = r > 0 ? roundCents((input.overtime * rules.overtimeRateFactor * regularIrs) / r) : 0;
@@ -128,7 +123,7 @@ export function simulate(input: Input, rules: RegionRules): Result {
   const ss = roundCents(ssBase * input.ssRate);
   const paid = roundCents(gross + meal.exempt + meal.taxable + input.otherExempt);
 
-  const { covers, factor } = NOVEMBER_2026_RELIEF;
+  const { covers, factor } = rules.novemberRelief;
   const relieved = (amount: number, covered: boolean, november: boolean): number =>
     november && eligible && covered ? roundCents(amount * factor) : amount;
   const monthIrs = (november: boolean): number =>
