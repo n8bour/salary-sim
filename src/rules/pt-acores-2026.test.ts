@@ -8,7 +8,7 @@ import type { TableId } from './types';
  * rows agree with their printed rates, so the despacho's rate column is taken to have a printing error. The published
  * 9,8 stays in PUBLISHED_LIMIT_RATES; the checksum compares this one row against the computed rate instead.
  */
-const PRINTED_RATE_INCONSISTENCY = { table: 'VII', upTo: 6916, printed: 9.8, computed: 10.0 } as const;
+const PRINTED_RATE_INCONSISTENCY = { table: 'VII', upTo: 6916, computed: 10.0 } as const;
 
 /**
  * Despacho 1179/2026, columns "Remuneração mensal (Até)" and "Taxa efetiva mensal de retenção no limite do escalão",

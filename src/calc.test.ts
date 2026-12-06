@@ -61,10 +61,10 @@ describe('IRS withholding (Despacho 233-A/2026)', () => {
     expect(run({ grossMonthly: 1000 }).bracket.deduction).toBeCloseTo(89.00125, 10);
   });
 
-  it('R includes other IRS income and taxable meal, not exempt income: 1500 + 200 + 50 = 1750 → 1750 × 24,1 % − 193,33 = 228,42 €', () => {
-    const r = run({ otherIrsSs: 200, otherIrsOnly: 50, otherExempt: 300 });
-    expect(r.remuneration).toBe(1750);
-    expect(r.irs).toBe(228.42);
+  it('R includes other IRS income and taxable meal, not exempt income: 1500 + 200 + 50 + (220 − 6,15 × 22 = 84,70) = 1834,70 → Tabela I 1819 < R ≤ 2119: 1834,70 × 31,1 % − 320,66 = 570,59 − 320,66 = 249,93 €', () => {
+    const r = run({ otherIrsSs: 200, otherIrsOnly: 50, otherExempt: 300, mealPerDay: 10 });
+    expect(r.remuneration).toBe(1834.7);
+    expect(r.irs).toBe(249.93);
   });
 });
 
@@ -138,14 +138,16 @@ describe('overtime (n.º 5 f))', () => {
 });
 
 describe('other income', () => {
-  it('overtime 100, other IRS+SS 200, IRS only 50 → R 1750, gross 1850, withholding 234,95, SS base 1800 (198 €), net 1417,05, annual gross 25200 €', () => {
-    // R = 1500 + 200 + 50 = 1750 → 1750 × 24,1 % − 193,33 = 228,42; overtime 100 × 50 % × 228,42 / 1750 = 6,53.
+  it('overtime 100, other IRS+SS 200, IRS only 50 → R 1750 (1500 + 200 + 50): withholding 1750 × 24,1 % − 193,33 = 228,42 plus overtime 100 × 50 % × 228,42 / 1750 = 6,53 → 234,95 €; gross 1500 + 100 + 200 + 50 = 1850; SS base 1500 + 100 + 200 = 1800 × 11 % = 198 €; net 1850 − 198 − 234,95 = 1417,05 €', () => {
     const r = run({ overtime: 100, otherIrsSs: 200, otherIrsOnly: 50 });
     expect(r.irs).toBe(234.95);
     expect(r.gross).toBe(1850);
     expect(r.socialSecurity).toBe(198);
     expect(r.net).toBe(1417.05);
-    expect(r.annualGross).toBe(25200);
+  });
+
+  it('annual gross = 14 × 1500 + 12 × (100 + 200 + 50) = 21000 + 4200 = 25200 €', () => {
+    expect(run({ overtime: 100, otherIrsSs: 200, otherIrsOnly: 50 }).annualGross).toBe(25200);
   });
 });
 
@@ -217,7 +219,7 @@ describe('employer cost', () => {
     expect(run(withMeal).employerCostAnnual).toBe(29468.94);
   });
 
-  it('custom employee SS rate 9 % → SS 135 €, net 1196,83 €; employer rate stays 23,75 %: 1500 + 356,25 = 1856,25 €', () => {
+  it('custom employee SS rate 9 % → SS 1500 × 9 % = 135 €, net 1500 − 135 − 168,17 (1500 × 24,1 % − 193,33 = 361,50 − 193,33) = 1196,83 €; employer rate stays 23,75 %: 1500 + 356,25 = 1856,25 €', () => {
     const r = run({ ssRate: 0.09 });
     expect(r.socialSecurity).toBe(135);
     expect(r.net).toBe(1196.83);
