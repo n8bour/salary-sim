@@ -1,5 +1,6 @@
 import { simulate, type Input, type Result } from './calc';
 import { RULES } from './rules';
+import { SS_EMPLOYEE_RATE } from './rules/pt-2026';
 import { parseInput, type FieldErrors, type RawInput } from './parse';
 import { fillForm, toQuery } from './share';
 import './style.css';
@@ -32,6 +33,8 @@ function readForm(): RawInput {
   return Object.fromEntries(entries);
 }
 
+// The legal default lives in the rules; set it before the share-link defaults are read.
+$<HTMLInputElement>('input[name="ssRate"]').defaultValue = String(Number((SS_EMPLOYEE_RATE * 100).toFixed(2)));
 const defaults = readForm();
 
 function showErrors(errors: FieldErrors): void {

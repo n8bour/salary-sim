@@ -104,42 +104,63 @@ function withholding(r: number, table: WithholdingTable, input: Input, rules: Re
   return roundCents(Math.max(0, r * line.rate - line.deduction - extras));
 }
 
+type IrsComponents = { regular: number; overtime: number; subsidy: number; twelfths: number };
+
+/**
+ * Monthly IRS pieces. Each subsídio's withholding is computed on the base alone with the same table, and
+ * duodécimos withhold twelfthsShare/12 of it per month. This split is a modelling assumption, not checked
+ * against the CIRS.
+ */
+function irsComponents(r: number, table: WithholdingTable, input: Input, rules: RegionRules): IrsComponents {
+  const regular = withholding(r, table, input, rules);
+  const overtime = r > 0 ? roundCents((input.overtime * rules.overtimeRateFactor * regular) / r) : 0;
+  const subsidy = withholding(input.grossMonthly, table, input, rules);
+  const twelfths = roundCents((input.twelfthsShare * subsidy) / MONTHS);
+  return { regular, overtime, subsidy, twelfths };
+}
+
+/** IRS withheld in a month; in November each region's relief applies to the parts it covers. */
+function monthIrs(c: IrsComponents, november: boolean, eligible: boolean, rules: RegionRules): number {
+  const { covers, factor } = rules.novemberRelief;
+  const relieved = (amount: number, covered: boolean): number =>
+    november && eligible && covered ? roundCents(amount * factor) : amount;
+  return roundCents(
+    relieved(c.regular, covers.salary) + relieved(c.overtime, covers.overtime) + relieved(c.twelfths, covers.twelfths),
+  );
+}
+
+/** The subsídios not paid in duodécimos: paid once, in lump sums. */
+function lumpSubsidies(input: Input, subsidyIrs: number): { gross: number; net: number } {
+  const share = SUBSIDIES_PER_YEAR - input.twelfthsShare;
+  const gross = roundCents(share * input.grossMonthly);
+  const net = roundCents(gross - roundCents(gross * input.ssRate) - roundCents(share * subsidyIrs));
+  return { gross, net };
+}
+
+function annualGross({ grossMonthly, overtime, otherIrsSs, otherIrsOnly }: Input): number {
+  return roundCents(
+    (MONTHS + SUBSIDIES_PER_YEAR) * grossMonthly + MONTHS * (overtime + otherIrsSs + otherIrsOnly),
+  );
+}
+
 export function simulate(input: Input, rules: RegionRules): Result {
   const table = rules.tables[tableId(input)];
   const meal = mealSplit(input);
   const r = roundCents(input.grossMonthly + input.otherIrsSs + input.otherIrsOnly + meal.taxable);
   // Each region's November despacho n.º 3: no relief above the table's penultimate-bracket limit.
   const eligible = r <= rules.novemberRelief.maxRemunerationByTable[table.id];
+  const irsParts = irsComponents(r, table, input, rules);
 
-  const regularIrs = withholding(r, table, input, rules);
-  const overtimeIrs = r > 0 ? roundCents((input.overtime * rules.overtimeRateFactor * regularIrs) / r) : 0;
-  // A4: each subsídio is taxed on the base alone.
-  const subsidyIrs = withholding(input.grossMonthly, table, input, rules);
   const twelfths = roundCents((input.twelfthsShare * input.grossMonthly) / MONTHS);
-  const twelfthsIrs = roundCents((input.twelfthsShare * subsidyIrs) / MONTHS);
-
   const gross = roundCents(input.grossMonthly + twelfths + input.overtime + input.otherIrsSs + input.otherIrsOnly);
   const ssBase = roundCents(gross - input.otherIrsOnly + meal.taxable);
   const ss = roundCents(ssBase * input.ssRate);
   const paid = roundCents(gross + meal.exempt + meal.taxable + input.otherExempt);
 
-  const { covers, factor } = rules.novemberRelief;
-  const relieved = (amount: number, covered: boolean, november: boolean): number =>
-    november && eligible && covered ? roundCents(amount * factor) : amount;
-  const monthIrs = (november: boolean): number =>
-    roundCents(
-      relieved(regularIrs, covers.salary, november) +
-        relieved(overtimeIrs, covers.overtime, november) +
-        relieved(twelfthsIrs, covers.twelfths, november),
-    );
-  const monthNet = (november: boolean): number => roundCents(paid - ss - monthIrs(november));
-
-  const lumpShare = SUBSIDIES_PER_YEAR - input.twelfthsShare;
-  const lumpGross = roundCents(lumpShare * input.grossMonthly);
-  const lumpNet = roundCents(lumpGross - roundCents(lumpGross * input.ssRate) - roundCents(lumpShare * subsidyIrs));
-
-  const november = input.period === 'november';
-  const irs = monthIrs(november);
+  const monthNet = (november: boolean): number =>
+    roundCents(paid - ss - monthIrs(irsParts, november, eligible, rules));
+  const irs = monthIrs(irsParts, input.period === 'november', eligible, rules);
+  const lump = lumpSubsidies(input, irsParts.subsidy);
   const employerCostMonthly = roundCents(paid + roundCents(ssBase * SS_EMPLOYER_RATE));
 
   return {
@@ -152,15 +173,12 @@ export function simulate(input: Input, rules: RegionRules): Result {
     exempt: input.otherExempt,
     socialSecurity: ss,
     irs,
-    net: monthNet(november),
-    annualGross: roundCents(
-      (MONTHS + SUBSIDIES_PER_YEAR) * input.grossMonthly +
-        MONTHS * (input.overtime + input.otherIrsSs + input.otherIrsOnly),
-    ),
-    annualNet: roundCents((MONTHS - 1) * monthNet(false) + monthNet(true) + lumpNet),
+    net: monthNet(input.period === 'november'),
+    annualGross: annualGross(input),
+    annualNet: roundCents((MONTHS - 1) * monthNet(false) + monthNet(true) + lump.net),
     employerCostMonthly,
     employerCostAnnual: roundCents(
-      MONTHS * employerCostMonthly + lumpGross + roundCents(lumpGross * SS_EMPLOYER_RATE),
+      MONTHS * employerCostMonthly + lump.gross + roundCents(lump.gross * SS_EMPLOYER_RATE),
     ),
     effectiveIrsRate: irs / (gross + meal.taxable || 1),
   };
