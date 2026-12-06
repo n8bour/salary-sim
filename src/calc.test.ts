@@ -136,7 +136,7 @@ describe('overtime (n.º 5 f))', () => {
 });
 
 describe('other income', () => {
-  it('overtime 100, other IRS+SS 200, IRS only 50 → R 1850, withholding 234,95, SS base 1800 (198 €), net 1417,05, annual gross 25200 €', () => {
+  it('overtime 100, other IRS+SS 200, IRS only 50 → R 1750, gross 1850, withholding 234,95, SS base 1800 (198 €), net 1417,05, annual gross 25200 €', () => {
     // R = 1500 + 200 + 50 = 1750 → 1750 × 24,1 % − 193,33 = 228,42; overtime 100 × 50 % × 228,42 / 1750 = 6,53.
     const r = run({ overtime: 100, otherIrsSs: 200, otherIrsOnly: 50 });
     expect(r.irs).toBe(234.95);
