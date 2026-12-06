@@ -42,8 +42,13 @@ export const NOVEMBER_2026_RELIEF = {
    * in November, and n.º 1 keeps "as demais regras" of Despacho n.º 233-A/2026.
    * - salary: n.º 2.
    * - christmasSubsidy: n.º 5 ("subsídio de Natal ... aplica-se igualmente o disposto no n.º 2").
-   * - overtime, twelfths: not named in the despacho; [INFERENCE] they are part of the retenção computed under the
-   *   233-A tables (n.º 5 f) there), so the factor applies to them too.
+   * - overtime: not named in the despacho; [INFERENCE] it is a "rendimento do trabalho dependente" paid in November
+   *   (n.º 1 and n.º 2 of 12523-A/2026), so the factor applies to the retenção computed under the 233-A tables,
+   *   including the overtime rule in n.º 5 f) of Despacho n.º 233-A/2026 (which concerns overtime only).
+   * - twelfths: not named in the despacho; [INFERENCE] duodécimos are "rendimentos do trabalho dependente ... pagos
+   *   ou colocados à disposição entre 1 e 30 de novembro de 2026", so n.º 1 and n.º 2 of 12523-A/2026 apply to them
+   *   too (n.º 5 there, on a payment including more than one remuneração, points the same way). Despacho n.º 233-A/2026
+   *   says nothing specific about duodécimos.
    */
   covers: {
     salary: true,
