@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { irsWithholding, simulate, type Input } from './calc';
-import { TABLE_II, TABLE_III } from './rules/pt-2026';
+import { CONTINENTE_2026 } from './rules/pt-2026';
+
+const { II: TABLE_II, III: TABLE_III } = CONTINENTE_2026.tables;
 
 const base: Input = {
   grossMonthly: 1500,

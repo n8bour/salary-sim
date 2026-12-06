@@ -1,15 +1,13 @@
 import {
-  MANY_DEPENDENTS_RATE_CUT,
-  MANY_DEPENDENTS_THRESHOLD,
+  CONTINENTE_2026,
   MEAL_EXEMPT_CARD_PER_DAY,
   MEAL_EXEMPT_CASH_PER_DAY,
   SS_EMPLOYEE_RATE,
-  TABLE_I,
-  TABLE_II,
-  TABLE_III,
-  type TableId,
-  type WithholdingTable,
 } from './rules/pt-2026';
+import type { TableId, WithholdingTable } from './rules/types';
+
+const { I: TABLE_I, II: TABLE_II, III: TABLE_III } = CONTINENTE_2026.tables;
+const { threshold: MANY_DEPENDENTS_THRESHOLD, rateCut: MANY_DEPENDENTS_RATE_CUT } = CONTINENTE_2026.manyDependents;
 
 export type MaritalStatus = 'single' | 'married2' | 'married1';
 export type MealType = 'cash' | 'card';
