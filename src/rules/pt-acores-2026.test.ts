@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { ACORES_2026 } from './pt-acores-2026';
+import { describeTableChecksum } from './table-checksum';
 import type { TableId } from './types';
 
 /**
@@ -25,26 +25,4 @@ const PUBLISHED_LIMIT_RATES: Record<TableId, [number, number][]> = {
   VII: [[2897, 0.0], [4503, 5.7], [6818, 9.9], [6916, 9.8], [20468, 22.8]],
 };
 
-const tableIds = Object.keys(PUBLISHED_LIMIT_RATES) as TableId[];
-
-describe('Despacho 1179/2026 (Açores) withholding tables, data entry', () => {
-  it.each(tableIds)('Tabela %s: limits and effective rate at each limit match the despacho (rounded to 0,1 %%)', (id) => {
-    const finite = ACORES_2026.tables[id].brackets.filter((b) => Number.isFinite(b.upTo));
-    const computed = finite.map((b) => {
-      const deduction = typeof b.deduction === 'number' ? b.deduction : b.deduction(b.upTo);
-      return [b.upTo, Math.round(((b.upTo * b.rate - deduction) / b.upTo) * 1000) / 10];
-    });
-    const expected = PUBLISHED_LIMIT_RATES[id].map(([upTo, rate]) =>
-      id === PRINTED_RATE_INCONSISTENCY.table && upTo === PRINTED_RATE_INCONSISTENCY.upTo
-        ? [upTo, PRINTED_RATE_INCONSISTENCY.computed]
-        : [upTo, rate],
-    );
-    expect(computed).toEqual(expected);
-  });
-
-  it.each(tableIds)('Tabela %s: limits strictly increase and the last bracket is open-ended', (id) => {
-    const limits = ACORES_2026.tables[id].brackets.map((b) => b.upTo);
-    expect(limits.slice(0, -1).every((limit, i) => limit < limits[i + 1])).toBe(true);
-    expect(limits.at(-1)).toBe(Infinity);
-  });
-});
+describeTableChecksum('Despacho 1179/2026 (Açores) withholding tables, data entry', ACORES_2026, PUBLISHED_LIMIT_RATES, [PRINTED_RATE_INCONSISTENCY]);

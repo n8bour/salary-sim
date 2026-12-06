@@ -1,4 +1,5 @@
-import type { Bracket, Deduction, RegionRules, WithholdingTable } from './types';
+import { bracket } from './table';
+import type { RegionRules, WithholdingTable } from './types';
 
 /**
  * Região Autónoma dos Açores, 2026 — rendimentos do trabalho dependente (Categoria A), tabelas I–VII
@@ -13,13 +14,6 @@ import type { Bracket, Deduction, RegionRules, WithholdingTable } from './types'
  * Despacho n.º 12610-A/2026, de 15 de outubro, only adjusts November 2026; from December the tables below apply again.
  * Pension tables VIII–XI and the n.º 6 multiplier for disabled dependents are not modelled.
  */
-
-const bracket = (upTo: number, rate: number, deduction: Deduction, perDependent: number): Bracket => ({
-  upTo,
-  rate,
-  deduction,
-  perDependent,
-});
 
 /** Tabela I — Não casado sem dependentes ou casado dois titulares. */
 const TABLE_I: WithholdingTable = {
@@ -162,20 +156,11 @@ export const ACORES_2026: RegionRules = {
 
     /**
      * n.º 3: no relief for "cujo valor mensal exceda o limite superior do penúltimo escalão das tabelas de retenção
-     * na fonte aplicáveis". Per table: the second-to-last `upTo` of the Açores tables of Despacho n.º 1179/2026
+     * na fonte aplicáveis". The limit is derived per table (`penultimateLimit`) from the Açores tables of Despacho n.º 1179/2026
      * (the row before "Superior a"). Remuneration equal to the limit still gets the relief ("exceda"). That the
      * compared value is R, the monthly remuneration used for the table lookup, is an inference: the despacho says
      * only "valor mensal".
      */
-    maxRemunerationByTable: {
-      I: 20221,
-      II: 20221,
-      III: 20265,
-      IV: 20468,
-      V: 20468,
-      VI: 20468,
-      VII: 20468,
-    },
 
     /**
      * What the factor applies to. n.º 2 halves "o montante da retenção na fonte a efetuar" on the rendimentos paid

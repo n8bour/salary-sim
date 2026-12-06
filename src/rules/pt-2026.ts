@@ -1,4 +1,5 @@
-import type { Bracket, Deduction, RegionRules, WithholdingTable } from './types';
+import { bracket } from './table';
+import type { RegionRules, WithholdingTable } from './types';
 
 /**
  * Portugal, Continente, 2026 — rendimentos do trabalho dependente (Categoria A), tabelas I–VII
@@ -9,13 +10,6 @@ import type { Bracket, Deduction, RegionRules, WithholdingTable } from './types'
  * https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho-233-A-2026.pdf
  * Pension tables VIII–XI and the n.º 6 multiplier for disabled dependents are not modelled.
  */
-
-const bracket = (upTo: number, rate: number, deduction: Deduction, perDependent: number): Bracket => ({
-  upTo,
-  rate,
-  deduction,
-  perDependent,
-});
 
 /** Tabela I — Não casado sem dependentes ou casado dois titulares. */
 const TABLE_I: WithholdingTable = {
@@ -165,21 +159,12 @@ export const CONTINENTE_2026: RegionRules = {
 
     /**
      * n.º 3: no relief when the monthly remuneration exceeds "o limite superior do penúltimo escalão das tabelas de
-     * retenção na fonte aplicáveis". The comparison is per table: the largest `Até` row of each table, i.e. the row
-     * before "Superior a", in Despacho n.º 233-A/2026 (tables I–VII, trabalho dependente):
+     * retenção na fonte aplicáveis". The limit is derived per table (`penultimateLimit`): the largest `Até` row,
+     * i.e. the row before "Superior a", in Despacho n.º 233-A/2026 (tables I–VII, trabalho dependente):
      * https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho-233-A-2026.pdf
      * Remuneration equal to the limit still gets the relief ("exceda"). That the compared value is R, the monthly
      * remuneration used for the table lookup, is an inference: the despacho says only "valor mensal".
      */
-    maxRemunerationByTable: {
-      I: 20221,
-      II: 20221,
-      III: 20265,
-      IV: 20468,
-      V: 20468,
-      VI: 20468,
-      VII: 20468,
-    },
 
     /**
      * What the factor applies to. n.º 2 halves "o montante da retenção na fonte a efetuar" on the rendimentos paid

@@ -35,11 +35,6 @@ export type RegionRules = {
 export type NovemberRelief = {
   /** Multiplies the withholding computed with the region's tables, for payments between 1 and 30 November 2026. */
   factor: number;
-  /**
-   * No relief when the monthly remuneration exceeds this limit: the upper limit of the penultimate bracket
-   * of the table, i.e. its second-to-last `upTo`. A remuneration equal to the limit still gets the relief.
-   */
-  maxRemunerationByTable: Record<TableId, number>;
   /** Which withholdings the factor applies to. */
   covers: { salary: boolean; overtime: boolean; twelfths: boolean };
 };
