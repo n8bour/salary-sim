@@ -157,27 +157,9 @@ export const CONTINENTE_2026: RegionRules = {
     factor: 0.5,
 
     /**
-     * n.º 3: no relief when the monthly remuneration exceeds "o limite superior do penúltimo escalão das tabelas de
-     * retenção na fonte aplicáveis". The limit is derived per table (`penultimateLimit`): the largest `Até` row,
-     * i.e. the row before "Superior a", in Despacho n.º 233-A/2026 (tables I–VII, trabalho dependente):
-     * https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho-233-A-2026.pdf
-     * Remuneration equal to the limit still gets the relief ("exceda"). That the compared value is R, the monthly
-     * remuneration used for the table lookup, is an inference: the despacho says only "valor mensal".
-     */
-
-    /**
-     * What the factor applies to. n.º 2 halves "o montante da retenção na fonte a efetuar" on the rendimentos paid
-     * in November, and n.º 1 keeps "as demais regras" of Despacho n.º 233-A/2026.
-     * - salary: n.º 2.
-     * - overtime: not named in the despacho; [INFERENCE] it is a "rendimento do trabalho dependente" paid in November
-     *   (n.º 1 and n.º 2 of 12523-A/2026), so the factor applies to the retenção computed under the 233-A tables,
-     *   including the overtime rule in n.º 5 f) of Despacho n.º 233-A/2026 (which concerns overtime only).
-     * - twelfths: not named in the despacho; [INFERENCE] duodécimos are "rendimentos do trabalho dependente ... pagos
-     *   ou colocados à disposição entre 1 e 30 de novembro de 2026", so n.º 1 and n.º 2 of 12523-A/2026 apply to them
-     *   too (n.º 5 there, on a payment including more than one remuneração, points the same way). Despacho n.º 233-A/2026
-     *   says nothing specific about duodécimos.
-     * The subsídio de Natal (n.º 5) is also covered by the despacho, but the simulator assumes lump subsídios are
-     * paid outside November, so it is not modelled.
+     * Despacho n.º 12523-A/2026 n.º 2 (salary). Overtime and duodécimos are not named: [INFERENCE] they are
+     * "rendimentos do trabalho dependente" paid in November (n.º 1, 2), so the factor applies to them too. The
+     * subsídio de Natal (n.º 5) is covered, but lump subsídios are assumed paid outside November.
      */
     covers: { salary: true, overtime: true, twelfths: true },
   },

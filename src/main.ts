@@ -136,12 +136,9 @@ function renderDetails(r: Result, input: Input): void {
   );
 }
 
-/** 12 monthly payments plus one per subsídio paid as a lump sum (a half counts as a payment). */
-const paymentCount = (input: Input): number => 12 + Math.ceil(2 - input.twelfthsShare);
-
 function renderResult(r: Result, input: Input): void {
   animateNet(r.net);
-  annualEl.textContent = `${eur.format(r.annualNet)} por ano, em ${paymentCount(input)} pagamentos`;
+  annualEl.textContent = `${eur.format(r.annualNet)} por ano`;
   renderShares(r);
   renderBreakdown(r, input);
   renderDetails(r, input);

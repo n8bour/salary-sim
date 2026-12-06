@@ -168,7 +168,8 @@ export function simulate(input: Input, rules: RegionRules): Result {
   const table = rules.tables[tableId(input)];
   const meal = mealSplit(input);
   const r = roundCents(input.grossMonthly + input.otherIrsSs + input.otherIrsOnly + meal.taxable);
-  // Each region's November despacho n.º 3: no relief above the table's penultimate-bracket limit.
+  // Each region's November despacho n.º 3: no relief when the "valor mensal" exceeds ("exceda") the penultimate-bracket
+  // limit, so R equal to the limit still gets it. [INFERENCE] The compared value is R; the despachos say only "valor mensal".
   const eligible = r <= penultimateLimit(table);
   const irsParts = irsComponents(r, table, input, rules);
   const pay = monthlyPay(input, meal);

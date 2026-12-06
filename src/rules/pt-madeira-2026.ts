@@ -160,25 +160,9 @@ export const MADEIRA_2026: RegionRules = {
     factor: 0.5,
 
     /**
-     * n.º 3: no relief for "cujo valor mensal exceda o limite superior do penúltimo escalão das tabelas de retenção
-     * na fonte aplicáveis". The limit is derived per table (`penultimateLimit`) from the Madeira tables of Despacho n.º 19/2026 (the
-     * row before "Superior a"), with the values of Declaração de Retificação n.º 10/2026 for tables I and II.
-     * Remuneration equal to the limit still gets the relief ("exceda"). That the compared value is R, the monthly
-     * remuneration used for the table lookup, is an inference: the despacho says only "valor mensal".
-     */
-
-    /**
-     * What the factor applies to. n.º 2 halves "o montante da retenção na fonte a efetuar" on the rendimentos paid
-     * in November, and n.º 1 keeps "as demais regras" of Despacho n.º 19/2026.
-     * - salary: n.º 2.
-     * - overtime: not named in the despacho; [INFERENCE] it is a "rendimento do trabalho dependente" paid in November
-     *   (n.º 1 and n.º 2 of 434/2026), so the factor applies to the retenção computed under the 19/2026 tables,
-     *   including the overtime rule in n.º 5 f) of that despacho.
-     * - twelfths: not named in the despacho; [INFERENCE] duodécimos are "rendimentos do trabalho dependente ... pagos
-     *   ou colocados à disposição entre 1 e 30 de novembro de 2026", so n.º 1 and n.º 2 apply to them too (n.º 5, on
-     *   a payment including more than one remuneração, points the same way).
-     * The subsídio de Natal (n.º 5) is also covered by the despacho, but the simulator assumes lump subsídios are
-     * paid outside November, so it is not modelled.
+     * Despacho n.º 434/2026 n.º 2 (salary). Overtime and duodécimos are not named: [INFERENCE] they are
+     * "rendimentos do trabalho dependente" paid in November (n.º 1, 2), so the factor applies to them too. The
+     * subsídio de Natal (n.º 5) is covered, but lump subsídios are assumed paid outside November.
      */
     covers: { salary: true, overtime: true, twelfths: true },
   },
