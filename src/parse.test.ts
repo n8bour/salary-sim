@@ -60,4 +60,26 @@ describe('parseInput', () => {
     const parsed = parseInput({ ...valid, region: 'lisboa', period: 'dezembro' });
     expect(parsed).toMatchObject({ ok: false, errors: { region: expect.any(String), period: expect.any(String) } });
   });
+
+  it('accepts comma decimals in required and optional numeric fields', () => {
+    const parsed = parseInput({ ...valid, grossMonthly: '1500,50', mealPerDay: '9,60', overtime: '120,25', ssRate: '11,5' });
+    expect(parsed).toMatchObject({
+      ok: true,
+      input: { grossMonthly: 1500.5, mealPerDay: 9.6, overtime: 120.25, ssRate: 0.115 },
+    });
+  });
+
+  it('rejects multi-comma numbers like 1,2,3', () => {
+    const parsed = parseInput({ ...valid, grossMonthly: '1,2,3', mealPerDay: '1,2,3' });
+    expect(parsed).toMatchObject({
+      ok: false,
+      errors: { grossMonthly: expect.any(String), mealPerDay: expect.any(String) },
+    });
+  });
+
+  it('treats empty or missing mealPerDay as 0', () => {
+    expect(parseInput({ ...valid, mealPerDay: '' })).toMatchObject({ ok: true, input: { mealPerDay: 0 } });
+    expect(parseInput({ ...valid, mealPerDay: '  ' })).toMatchObject({ ok: true, input: { mealPerDay: 0 } });
+    expect(parseInput({ ...valid, mealPerDay: undefined })).toMatchObject({ ok: true, input: { mealPerDay: 0 } });
+  });
 });

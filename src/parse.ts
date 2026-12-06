@@ -14,8 +14,14 @@ const SHARES: readonly TwelfthsShare[] = [0, 0.5, 1, 2];
 const PERIODS: readonly Period[] = ['regular', 'november'];
 const MONEY_FIELDS = ['grossMonthly', 'mealPerDay', 'overtime', 'otherIrsSs', 'otherIrsOnly', 'otherExempt'] as const;
 
-const toNumber = (raw: string | undefined): number => (raw?.trim() ? Number(raw) : NaN);
-const toOptionalNumber = (raw: string | undefined): number => (raw?.trim() ? Number(raw) : 0);
+const toNumber = (raw: string | undefined): number => {
+  const trimmed = raw?.trim();
+  return trimmed ? Number(trimmed.replace(',', '.')) : NaN;
+};
+const toOptionalNumber = (raw: string | undefined): number => {
+  const trimmed = raw?.trim();
+  return trimmed ? Number(trimmed.replace(',', '.')) : 0;
+};
 const choose = <T extends string | number>(options: readonly T[], raw: string | undefined): T | undefined =>
   options.find((option) => String(option) === raw);
 
@@ -43,7 +49,7 @@ function check(errors: FieldErrors, field: keyof Input, valid: boolean, message:
 function parseMoney(raw: RawInput, errors: FieldErrors): Money {
   const money = {
     grossMonthly: toNumber(raw.grossMonthly),
-    mealPerDay: toNumber(raw.mealPerDay),
+    mealPerDay: toOptionalNumber(raw.mealPerDay),
     overtime: toOptionalNumber(raw.overtime),
     otherIrsSs: toOptionalNumber(raw.otherIrsSs),
     otherIrsOnly: toOptionalNumber(raw.otherIrsOnly),

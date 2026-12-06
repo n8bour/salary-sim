@@ -43,6 +43,8 @@ export type Result = {
   bracket: { upTo: number; rate: number; deduction: number; perDependent: number };
   /** R: monthly remuneration used for the table lookup. */
   remuneration: number;
+  /** Monthly duodécimos paid. */
+  twelfths: number;
   /** Base + duodécimos + overtime + otherIrsSs + otherIrsOnly. */
   gross: number;
   mealExempt: number;
@@ -53,6 +55,14 @@ export type Result = {
   /** All IRS withheld this month: regular + duodécimos + overtime, after the November relief. */
   irs: number;
   net: number;
+  /** Meal allowance paid on meal card (exempt + taxable), 0 when paid in cash. */
+  netCard: number;
+  /** Monthly net transferred to bank (net − netCard). */
+  netBank: number;
+  /** Whether R is within the penultimate-bracket limit for the November relief. */
+  novemberEligible: boolean;
+  /** Whether the November relief was applied in this period. */
+  novemberReliefApplied: boolean;
   /** 14 × base + 12 × (overtime + otherIrsSs + otherIrsOnly). */
   annualGross: number;
   annualNet: number;
@@ -145,7 +155,7 @@ function annualGross({ grossMonthly, overtime, otherIrsSs, otherIrsOnly }: Input
 }
 
 type Meal = ReturnType<typeof mealSplit>;
-type MonthlyPay = { gross: number; ssBase: number; ss: number; paid: number };
+type MonthlyPay = { twelfths: number; gross: number; ssBase: number; ss: number; paid: number };
 
 /** The month's pay: gross with duodécimos, the SS base and contribution, and everything paid out before IRS and SS. */
 function monthlyPay(input: Input, meal: Meal): MonthlyPay {
@@ -154,7 +164,7 @@ function monthlyPay(input: Input, meal: Meal): MonthlyPay {
   const ssBase = roundCents(gross - input.otherIrsOnly + meal.taxable);
   const ss = roundCents(ssBase * input.ssRate);
   const paid = roundCents(gross + meal.exempt + meal.taxable + input.otherExempt);
-  return { gross, ssBase, ss, paid };
+  return { twelfths, gross, ssBase, ss, paid };
 }
 
 /** Monthly cost to the employer, and for the year: twelve months plus the lump subsídios with their SS. */
@@ -179,18 +189,26 @@ export function simulate(input: Input, rules: RegionRules): Result {
   const monthIrsFor = (november: boolean): number => monthIrs(irsParts, november, eligible, rules);
   const monthNet = (november: boolean): number => roundCents(pay.paid - pay.ss - monthIrsFor(november));
   const irs = monthIrsFor(input.period === 'november');
+  const net = monthNet(input.period === 'november');
+  const netCard = input.mealType === 'card' ? roundCents(meal.exempt + meal.taxable) : 0;
+  const netBank = roundCents(net - netCard);
 
   return {
     table: table.id,
     bracket: bracketAt(r, table, input.dependents, rules),
     remuneration: r,
+    twelfths: pay.twelfths,
     gross: pay.gross,
     mealExempt: meal.exempt,
     mealTaxable: meal.taxable,
     exempt: input.otherExempt,
     socialSecurity: pay.ss,
     irs,
-    net: monthNet(input.period === 'november'),
+    net,
+    netCard,
+    netBank,
+    novemberEligible: eligible,
+    novemberReliefApplied: input.period === 'november' && eligible,
     annualGross: annualGross(input),
     annualNet: roundCents((MONTHS - 1) * monthNet(false) + monthNet(true) + lump.net),
     employerCostMonthly: cost.monthly,

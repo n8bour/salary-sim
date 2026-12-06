@@ -116,10 +116,22 @@ describe('disabled dependents and spouse (n.º 5 a) and b))', () => {
 });
 
 describe('subsídio de alimentação', () => {
-  it('card 12 €/day × 22 days → only the excess over 10,455 €/day is taxable', () => {
+  it('card 12 €/day × 22 days → exempt 230,01 €, taxable 33,99 €, R 1533,99 (IRS 1533,99 × 24,1 % − 193,33 = 176,36 €, SS 168,74 €), net 1418,90 €, netCard 264 €, netBank 1154,90 €', () => {
     const r = run({ mealPerDay: 12, mealType: 'card' });
     expect(r.mealExempt).toBe(230.01);
     expect(r.mealTaxable).toBe(33.99);
+    expect(r.net).toBe(1418.9);
+    expect(r.netCard).toBe(264);
+    expect(r.netBank).toBe(1154.9);
+  });
+
+  it('cash 6 €/day × 22 days → exempt 132 €, taxable 0 €, net 1500 + 132 − 165 − 168,17 = 1298,83 €, netCard 0 €, netBank 1298,83 €', () => {
+    const r = run({ mealPerDay: 6, mealType: 'cash' });
+    expect(r.mealExempt).toBe(132);
+    expect(r.mealTaxable).toBe(0);
+    expect(r.net).toBe(1298.83);
+    expect(r.netCard).toBe(0);
+    expect(r.netBank).toBe(1298.83);
   });
 });
 
@@ -154,6 +166,7 @@ describe('other income', () => {
 describe('duodécimos', () => {
   it('half of one subsídio (0,5): 62,50 € paid, IRS 168,17 + 0,5 × 168,17 / 12 = 175,18 €, SS 1562,50 × 11 % = 171,88 €, net 1215,44 €', () => {
     const r = run({ twelfthsShare: 0.5 });
+    expect(r.twelfths).toBe(62.5);
     expect(r.gross).toBe(1562.5);
     expect(r.irs).toBe(175.18);
     expect(r.socialSecurity).toBe(171.88);
@@ -166,27 +179,45 @@ describe('duodécimos', () => {
 
   it('both whole (2): 250 € paid, IRS 168,17 + 2 × 168,17 / 12 = 196,20 €, net 1750 − 192,50 − 196,20 = 1361,30 €, annual 11 × 1361,30 + (1750 − 192,50 − 98,11) = 16433,69 €', () => {
     const r = run({ twelfthsShare: 2 });
+    expect(r.twelfths).toBe(250);
     expect(r.irs).toBe(196.2);
     expect(r.net).toBe(1361.3);
     expect(r.annualNet).toBe(16433.69);
   });
 
-  it('no duodécimos, annual: 11 × 1166,83 + November 1250,91 (IRS 84,09) + lump 3000 − 330 − 336,34 = 16419,70 €', () => {
-    expect(run({}).annualNet).toBe(16419.7);
+  it('no duodécimos (0): twelfths = 0 €, annual: 11 × 1166,83 + November 1250,91 (IRS 84,09) + lump 3000 − 330 − 336,34 = 16419,70 €', () => {
+    const r = run({});
+    expect(r.twelfths).toBe(0);
+    expect(r.annualNet).toBe(16419.7);
   });
 });
 
 describe('November 2026 relief (Despacho 12523-A/2026)', () => {
   it('R = 20221 € (Tabela I limit) → relief applies: (20221 × 44,95 % − 823,40 = 8265,94) × 50 % = 4132,97 €', () => {
-    expect(run({ grossMonthly: 20221, period: 'november' }).irs).toBe(4132.97);
+    const r = run({ grossMonthly: 20221, period: 'november' });
+    expect(r.irs).toBe(4132.97);
+    expect(r.novemberEligible).toBe(true);
+    expect(r.novemberReliefApplied).toBe(true);
   });
 
   it('R = 20222 € (above the limit) → no relief: 20222 × 47,17 % − 1272,31 = 8266,41 €', () => {
-    expect(run({ grossMonthly: 20222, period: 'november' }).irs).toBe(8266.41);
+    const r = run({ grossMonthly: 20222, period: 'november' });
+    expect(r.irs).toBe(8266.41);
+    expect(r.novemberEligible).toBe(false);
+    expect(r.novemberReliefApplied).toBe(false);
   });
 
-  it('regular period at 1500 € → no relief: 168,17 €', () => {
-    expect(run({}).irs).toBe(168.17);
+  it('regular period at 1500 € (≤ 20221 €) → eligible for November but relief not applied: IRS 168,17 €', () => {
+    const r = run({});
+    expect(r.irs).toBe(168.17);
+    expect(r.novemberEligible).toBe(true);
+    expect(r.novemberReliefApplied).toBe(false);
+  });
+
+  it('regular period at 20222 € (> 20221 €) → not eligible and relief not applied', () => {
+    const r = run({ grossMonthly: 20222, period: 'regular' });
+    expect(r.novemberEligible).toBe(false);
+    expect(r.novemberReliefApplied).toBe(false);
   });
 
   it('overtime and duodécimos are halved separately: 84,09 + 11,21 × 50 % (5,61) + 7,01 × 50 % (3,51) = 93,21 €', () => {

@@ -4,185 +4,391 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08131f" />
+    <meta name="theme-color" content="#0b121b" />
     <title>Salário líquido 2026</title>
   </head>
   <body>
     <header class="masthead">
-      <h1>Salário líquido</h1>
-      <p>Retenção de IRS 2026 no Continente, Açores e Madeira, trabalho dependente.</p>
+      <h1>Salário líquido <span class="year">2026</span></h1>
+      <p>Retenção na fonte no Continente, Açores e Madeira, trabalho dependente.</p>
     </header>
+
+    <aside id="mobile-bar" class="mobile-bar" aria-label="Resumo do resultado">
+      <div class="mobile-bar-inner">
+        <div class="mobile-bar-values">
+          <strong id="net-compact">0,00 €</strong>
+          <span id="annual-compact" class="muted"></span>
+        </div>
+        <a class="mobile-bar-link" href="#results">Ver detalhe</a>
+      </div>
+    </aside>
 
     <main class="workspace">
       <form id="simulator" class="panel controls" novalidate>
         <fieldset class="group">
-          <legend>Situação</legend>
-          <div class="field">
-            <span class="label">Região</span>
-            <div class="segmented">
-              <label><input type="radio" name="region" value="continente" checked /><span>Continente</span></label>
-              <label><input type="radio" name="region" value="acores" /><span>Açores</span></label>
-              <label><input type="radio" name="region" value="madeira" /><span>Madeira</span></label>
-            </div>
-            <small class="error" data-error="region"></small>
-          </div>
+          <legend>Rendimentos</legend>
 
           <div class="field">
-            <span class="label">Situação familiar</span>
-            <div class="segmented">
-              <label><input type="radio" name="maritalStatus" value="single" checked /><span>Não casado</span></label>
-              <label><input type="radio" name="maritalStatus" value="married2" /><span>Casado, dois titulares</span></label>
-              <label><input type="radio" name="maritalStatus" value="married1" /><span>Casado, único titular</span></label>
+            <div class="field-head">
+              <label for="field-grossMonthly">Vencimento base</label>
+              <div class="segmented segmented-compact" role="radiogroup" aria-label="Periodicidade do vencimento base">
+                <label for="opt-grossMode-monthly"><input id="opt-grossMode-monthly" type="radio" name="grossMode" value="monthly" checked /><span>Mensal</span></label>
+                <label for="opt-grossMode-annual"><input id="opt-grossMode-annual" type="radio" name="grossMode" value="annual" /><span>Anual (×14)</span></label>
+              </div>
             </div>
-            <small class="error" data-error="maritalStatus"></small>
+            <span class="money">
+              <input
+                id="field-grossMonthly"
+                name="grossMonthly"
+                type="text"
+                value="1500"
+                inputmode="decimal"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="err-grossMonthly gross-hint"
+              />
+              <span aria-hidden="true">€</span>
+            </span>
+            <small id="gross-hint" class="hint"></small>
+            <small class="error" id="err-grossMonthly" data-error="grossMonthly"></small>
           </div>
 
-          <label class="field">
-            <span>Dependentes</span>
-            <input name="dependents" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" />
-            <small class="error" data-error="dependents"></small>
-          </label>
-
-          <label class="switch">
-            <input name="disabled" type="checkbox" role="switch" />
-            <span class="track" aria-hidden="true"></span>
-            <span>Titular com incapacidade ≥ 60 %</span>
-          </label>
-          <label class="switch">
-            <input name="spouseDisabled" type="checkbox" role="switch" />
-            <span class="track" aria-hidden="true"></span>
-            <span>Cônjuge com incapacidade ≥ 60 %<small class="hint">Só casado, único titular.</small></span>
-          </label>
-          <label class="field">
-            <span>Dependentes com incapacidade ≥ 60 %</span>
-            <input name="disabledDependents" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" />
-            <small class="error" data-error="disabledDependents"></small>
-          </label>
-        </fieldset>
-
-        <fieldset class="group">
-          <legend>Rendimentos mensais</legend>
-          <label class="field">
-            <span>Vencimento base</span>
-            <span class="money">
-              <input name="grossMonthly" type="number" min="0" step="0.01" value="1500" inputmode="decimal" />
-              <span aria-hidden="true">€</span>
-            </span>
-            <small class="error" data-error="grossMonthly"></small>
-          </label>
-          <label class="field">
-            <span>Trabalho suplementar</span>
-            <span class="money">
-              <input name="overtime" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal" />
-              <span aria-hidden="true">€</span>
-            </span>
-            <small class="error" data-error="overtime"></small>
-          </label>
-          <label class="field">
-            <span>Outros rendimentos sujeitos a IRS e SS</span>
-            <span class="money">
-              <input name="otherIrsSs" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal" />
-              <span aria-hidden="true">€</span>
-            </span>
-            <small class="error" data-error="otherIrsSs"></small>
-          </label>
-          <label class="field">
-            <span>Outros rendimentos sujeitos só a IRS</span>
-            <span class="money">
-              <input name="otherIrsOnly" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal" />
-              <span aria-hidden="true">€</span>
-            </span>
-            <small class="error" data-error="otherIrsOnly"></small>
-          </label>
-          <label class="field">
-            <span>Rendimentos isentos</span>
-            <span class="money">
-              <input name="otherExempt" type="number" min="0" step="0.01" placeholder="0" inputmode="decimal" />
-              <span aria-hidden="true">€</span>
-            </span>
-            <small class="error" data-error="otherExempt"></small>
-          </label>
-          <label class="field">
-            <span>Taxa de Segurança Social</span>
-            <span class="money">
-              <input name="ssRate" type="number" min="0" max="100" step="0.01" inputmode="decimal" />
-              <span aria-hidden="true">%</span>
-            </span>
-            <small class="error" data-error="ssRate"></small>
-          </label>
-        </fieldset>
-
-        <fieldset class="group">
-          <legend>Subsídio de alimentação</legend>
-          <div class="pair">
-            <label class="field">
-              <span class="muted">Por dia</span>
-              <span class="money">
-                <input name="mealPerDay" type="number" min="0" step="0.01" value="0" inputmode="decimal" />
-                <span aria-hidden="true">€</span>
-              </span>
-              <small class="error" data-error="mealPerDay"></small>
-            </label>
-            <label class="field">
-              <span class="muted">Dias no mês</span>
-              <input name="workDays" type="number" min="0" max="23" step="1" value="22" inputmode="numeric" />
-              <small class="error" data-error="workDays"></small>
-            </label>
-          </div>
           <div class="field">
-            <div class="segmented">
-              <label><input type="radio" name="mealType" value="cash" checked /><span>Dinheiro</span></label>
-              <label><input type="radio" name="mealType" value="card" /><span>Cartão ou vale</span></label>
+            <span class="label">Subsídio de alimentação</span>
+            <div class="pair">
+              <div class="field">
+                <label for="field-mealPerDay">Por dia</label>
+                <span class="money">
+                  <input
+                    id="field-mealPerDay"
+                    name="mealPerDay"
+                    type="text"
+                    placeholder="0"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    aria-describedby="err-mealPerDay meal-hint"
+                  />
+                  <span aria-hidden="true">€</span>
+                </span>
+                <small class="error" id="err-mealPerDay" data-error="mealPerDay"></small>
+              </div>
+              <div class="field">
+                <label for="field-workDays">Dias no mês</label>
+                <input
+                  id="field-workDays"
+                  name="workDays"
+                  type="text"
+                  value="22"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="err-workDays"
+                />
+                <small class="error" id="err-workDays" data-error="workDays"></small>
+              </div>
             </div>
-            <small class="error" data-error="mealType"></small>
+            <div class="segmented" role="radiogroup" aria-label="Forma de pagamento do subsídio de alimentação" aria-describedby="meal-hint err-mealType">
+              <label for="opt-mealType-cash"><input id="opt-mealType-cash" type="radio" name="mealType" value="cash" checked /><span>Dinheiro</span></label>
+              <label for="opt-mealType-card"><input id="opt-mealType-card" type="radio" name="mealType" value="card" /><span>Cartão ou vale</span></label>
+            </div>
+            <small id="meal-hint" class="hint"></small>
+            <small class="error" id="err-mealType" data-error="mealType"></small>
           </div>
-        </fieldset>
 
-        <fieldset class="group">
-          <legend>Subsídios de férias e Natal</legend>
-          <label class="field">
-            <span class="visually-hidden">Forma de pagamento</span>
-            <select name="twelfthsShare">
+          <div class="field">
+            <label for="field-twelfthsShare">Subsídios de férias e Natal</label>
+            <select id="field-twelfthsShare" name="twelfthsShare" aria-describedby="err-twelfthsShare">
               <option value="0" selected>Pagos por inteiro em junho e dezembro</option>
               <option value="0.5">50 % de um subsídio em duodécimos</option>
               <option value="1">50 % dos dois ou um subsídio inteiro em duodécimos</option>
               <option value="2">Os dois subsídios em duodécimos</option>
             </select>
-            <small class="error" data-error="twelfthsShare"></small>
-          </label>
+            <small class="error" id="err-twelfthsShare" data-error="twelfthsShare"></small>
+          </div>
         </fieldset>
 
         <fieldset class="group">
-          <legend>Período</legend>
+          <legend>Situação</legend>
+
           <div class="field">
-            <div class="segmented">
-              <label><input type="radio" name="period" value="regular" checked /><span>Janeiro a outubro e dezembro</span></label>
-              <label><input type="radio" name="period" value="november" /><span>Novembro</span></label>
+            <span id="lbl-region" class="label">Região</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="lbl-region" aria-describedby="err-region">
+              <label for="opt-region-continente"><input id="opt-region-continente" type="radio" name="region" value="continente" checked /><span>Continente</span></label>
+              <label for="opt-region-acores"><input id="opt-region-acores" type="radio" name="region" value="acores" /><span>Açores</span></label>
+              <label for="opt-region-madeira"><input id="opt-region-madeira" type="radio" name="region" value="madeira" /><span>Madeira</span></label>
             </div>
-            <small class="error" data-error="period"></small>
+            <small class="error" id="err-region" data-error="region"></small>
+          </div>
+
+          <div class="field">
+            <span id="lbl-maritalStatus" class="label">Situação familiar</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="lbl-maritalStatus" aria-describedby="err-maritalStatus">
+              <label for="opt-maritalStatus-single"><input id="opt-maritalStatus-single" type="radio" name="maritalStatus" value="single" checked /><span>Não casado</span></label>
+              <label for="opt-maritalStatus-married2"><input id="opt-maritalStatus-married2" type="radio" name="maritalStatus" value="married2" /><span>Casado, dois titulares</span></label>
+              <label for="opt-maritalStatus-married1"><input id="opt-maritalStatus-married1" type="radio" name="maritalStatus" value="married1" /><span>Casado, único titular</span></label>
+            </div>
+            <small class="error" id="err-maritalStatus" data-error="maritalStatus"></small>
+          </div>
+
+          <div class="field">
+            <label for="field-dependents">Dependentes</label>
+            <input
+              id="field-dependents"
+              name="dependents"
+              type="text"
+              value="0"
+              inputmode="numeric"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="err-dependents"
+            />
+            <small class="error" id="err-dependents" data-error="dependents"></small>
           </div>
         </fieldset>
+
+        <details id="more-income" class="disclosure">
+          <summary>Outros rendimentos e Segurança Social</summary>
+          <div class="disclosure-body">
+            <div class="field">
+              <label for="field-overtime">Trabalho suplementar</label>
+              <span class="money">
+                <input
+                  id="field-overtime"
+                  name="overtime"
+                  type="text"
+                  placeholder="0"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="err-overtime"
+                />
+                <span aria-hidden="true">€</span>
+              </span>
+              <small class="error" id="err-overtime" data-error="overtime"></small>
+            </div>
+
+            <div class="field">
+              <label for="field-otherIrsSs">Outros rendimentos sujeitos a IRS e SS</label>
+              <span class="money">
+                <input
+                  id="field-otherIrsSs"
+                  name="otherIrsSs"
+                  type="text"
+                  placeholder="0"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="err-otherIrsSs"
+                />
+                <span aria-hidden="true">€</span>
+              </span>
+              <small class="error" id="err-otherIrsSs" data-error="otherIrsSs"></small>
+            </div>
+
+            <div class="field">
+              <label for="field-otherIrsOnly">Outros rendimentos sujeitos só a IRS</label>
+              <span class="money">
+                <input
+                  id="field-otherIrsOnly"
+                  name="otherIrsOnly"
+                  type="text"
+                  placeholder="0"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="err-otherIrsOnly"
+                />
+                <span aria-hidden="true">€</span>
+              </span>
+              <small class="error" id="err-otherIrsOnly" data-error="otherIrsOnly"></small>
+            </div>
+
+            <div class="field">
+              <label for="field-otherExempt">Rendimentos isentos</label>
+              <span class="money">
+                <input
+                  id="field-otherExempt"
+                  name="otherExempt"
+                  type="text"
+                  placeholder="0"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="err-otherExempt"
+                />
+                <span aria-hidden="true">€</span>
+              </span>
+              <small class="error" id="err-otherExempt" data-error="otherExempt"></small>
+            </div>
+
+            <div class="field">
+              <label for="field-ssRate">Taxa de Segurança Social</label>
+              <span class="money">
+                <input
+                  id="field-ssRate"
+                  name="ssRate"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="err-ssRate"
+                />
+                <span aria-hidden="true">%</span>
+              </span>
+              <small class="error" id="err-ssRate" data-error="ssRate"></small>
+            </div>
+          </div>
+        </details>
+
+        <details id="more-situation" class="disclosure">
+          <summary>Incapacidade e período</summary>
+          <div class="disclosure-body">
+            <label class="switch" for="field-disabled">
+              <input id="field-disabled" name="disabled" type="checkbox" role="switch" />
+              <span class="track" aria-hidden="true"></span>
+              <span>Titular com incapacidade ≥ 60 %</span>
+            </label>
+
+            <div id="wrap-spouseDisabled" class="switch-field">
+              <label class="switch" for="field-spouseDisabled">
+                <input
+                  id="field-spouseDisabled"
+                  name="spouseDisabled"
+                  type="checkbox"
+                  role="switch"
+                  aria-describedby="hint-spouseDisabled"
+                />
+                <span class="track" aria-hidden="true"></span>
+                <span>Cônjuge com incapacidade ≥ 60 %</span>
+              </label>
+              <small id="hint-spouseDisabled" class="hint">Aplicável apenas a casado, único titular.</small>
+            </div>
+
+            <div id="wrap-disabledDependents" class="field">
+              <label for="field-disabledDependents">Dependentes com incapacidade ≥ 60 %</label>
+              <input
+                id="field-disabledDependents"
+                name="disabledDependents"
+                type="text"
+                placeholder="0"
+                inputmode="numeric"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="err-disabledDependents"
+              />
+              <small class="error" id="err-disabledDependents" data-error="disabledDependents"></small>
+            </div>
+
+            <div class="field">
+              <span id="lbl-period" class="label">Período</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="lbl-period" aria-describedby="hint-period err-period">
+                <label for="opt-period-regular"><input id="opt-period-regular" type="radio" name="period" value="regular" checked /><span>Restantes meses</span></label>
+                <label for="opt-period-november"><input id="opt-period-november" type="radio" name="period" value="november" /><span>Novembro</span></label>
+              </div>
+              <small id="hint-period" class="hint">Em novembro de 2026 aplica-se o alívio na retenção até ao penúltimo escalão.</small>
+              <small class="error" id="err-period" data-error="period"></small>
+            </div>
+          </div>
+        </details>
       </form>
 
-      <section id="results" class="panel results" aria-live="polite" aria-labelledby="net-label">
-        <h2 id="net-label">Líquido mensal</h2>
+      <section id="results" class="panel results" aria-labelledby="net-label">
+        <div class="results-head">
+          <h2 id="net-label">Líquido mensal</h2>
+          <div class="results-actions">
+            <button id="reset" class="action" type="button" hidden>Repor</button>
+            <button id="copy" class="action" type="button">Copiar ligação</button>
+          </div>
+        </div>
+        <span id="copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
         <output id="net" class="net" for="simulator">0,00 €</output>
+        <p id="split" class="split" hidden></p>
         <p id="annual" class="muted"></p>
-        <p id="invalid" class="error" hidden>Corrija os campos assinalados para ver o resultado.</p>
-        <button id="copy" class="copy" type="button">Copiar ligação</button>
+        <p id="november-note" class="note" hidden></p>
+        <p id="invalid" class="error" role="status" aria-live="polite" hidden>Corrija os campos assinalados para ver o resultado.</p>
 
         <div class="bar" role="img" aria-label="Distribuição do rendimento pago">
           <span class="seg seg-net"></span>
           <span class="seg seg-ss"></span>
           <span class="seg seg-irs"></span>
         </div>
-        <ul id="legend" class="legend"></ul>
+        <ul id="legend" class="legend" role="list"></ul>
 
         <dl id="breakdown" class="breakdown"></dl>
         <h3 class="subhead">Retenção e custo para a entidade patronal</h3>
         <dl id="details" class="breakdown"></dl>
       </section>
     </main>
+
+    <footer class="footnote">
+      <p>Estimativa da retenção mensal na fonte (trabalho dependente, 2026). Não corresponde ao apuramento anual de IRS nem inclui IRS Jovem.</p>
+      <p>
+        Fontes:
+        <a
+          href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho-233-A-2026.pdf"
+          rel="noopener noreferrer"
+          target="_blank"
+          >Despacho n.º 233-A/2026</a
+        >
+        (Continente),
+        <a
+          href="https://diariodarepublica.pt/dr/detalhe/despacho/1179-2026-1033397644"
+          rel="noopener noreferrer"
+          target="_blank"
+          >Despacho n.º 1179/2026</a
+        >
+        (Açores),
+        <a
+          href="https://joram.madeira.gov.pt/joram/2serie/Ano%20de%202026/IISerie-013-2026-01-20Supl4.pdf"
+          rel="noopener noreferrer"
+          target="_blank"
+          >Despacho n.º 19/2026</a
+        >
+        (Madeira), Portaria n.º 51-B/2026/1 (alimentação), e Despachos n.º
+        <a
+          href="https://diariodarepublica.pt/dr/detalhe/despacho/12523-a-2026-1180337885"
+          rel="noopener noreferrer"
+          target="_blank"
+          >12523-A/2026</a
+        >,
+        <a
+          href="https://diariodarepublica.pt/dr/detalhe/despacho/12610-a-2026-1180906813"
+          rel="noopener noreferrer"
+          target="_blank"
+          >12610-A/2026</a
+        >
+        e
+        <a
+          href="https://joram.madeira.gov.pt/joram/2serie/Ano%20de%202026/IISerie-196-2026-10-29Supl.pdf"
+          rel="noopener noreferrer"
+          target="_blank"
+          >434/2026</a
+        >
+        (novembro).
+      </p>
+    </footer>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
