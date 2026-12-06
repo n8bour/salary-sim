@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { MADEIRA_2026 } from './pt-madeira-2026';
+import { describeTableChecksum } from './table-checksum';
 import type { TableId } from './types';
 
 /**
@@ -17,21 +17,4 @@ const PUBLISHED_LIMIT_RATES: Record<TableId, [number, number][]> = {
   VII: [[3061, 0.0], [4668, 3.0], [7066, 6.5], [7168, 6.8], [21625, 21.0]],
 };
 
-const tableIds = Object.keys(PUBLISHED_LIMIT_RATES) as TableId[];
-
-describe('Madeira Despacho 19/2026 withholding tables, data entry', () => {
-  it.each(tableIds)('Tabela %s: limits and effective rate at each limit match the despacho (rounded to 0,1 %%)', (id) => {
-    const finite = MADEIRA_2026.tables[id].brackets.filter((b) => Number.isFinite(b.upTo));
-    const computed = finite.map((b) => {
-      const deduction = typeof b.deduction === 'number' ? b.deduction : b.deduction(b.upTo);
-      return [b.upTo, Math.round(((b.upTo * b.rate - deduction) / b.upTo) * 1000) / 10];
-    });
-    expect(computed).toEqual(PUBLISHED_LIMIT_RATES[id]);
-  });
-
-  it.each(tableIds)('Tabela %s: limits strictly increase and the last bracket is open-ended', (id) => {
-    const limits = MADEIRA_2026.tables[id].brackets.map((b) => b.upTo);
-    expect(limits.slice(0, -1).every((limit, i) => limit < limits[i + 1])).toBe(true);
-    expect(limits.at(-1)).toBe(Infinity);
-  });
-});
+describeTableChecksum('Madeira Despacho 19/2026 withholding tables, data entry', MADEIRA_2026, PUBLISHED_LIMIT_RATES);

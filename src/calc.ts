@@ -1,4 +1,5 @@
 import { MEAL_EXEMPT_CARD_PER_DAY, MEAL_EXEMPT_CASH_PER_DAY, SS_EMPLOYER_RATE } from './rules/pt-2026';
+import { penultimateLimit } from './rules/table';
 import type { Region, RegionRules, TableId, WithholdingTable } from './rules/types';
 
 export type MaritalStatus = 'single' | 'married2' | 'married1';
@@ -143,43 +144,56 @@ function annualGross({ grossMonthly, overtime, otherIrsSs, otherIrsOnly }: Input
   );
 }
 
-export function simulate(input: Input, rules: RegionRules): Result {
-  const table = rules.tables[tableId(input)];
-  const meal = mealSplit(input);
-  const r = roundCents(input.grossMonthly + input.otherIrsSs + input.otherIrsOnly + meal.taxable);
-  // Each region's November despacho n.º 3: no relief above the table's penultimate-bracket limit.
-  const eligible = r <= rules.novemberRelief.maxRemunerationByTable[table.id];
-  const irsParts = irsComponents(r, table, input, rules);
+type Meal = ReturnType<typeof mealSplit>;
+type MonthlyPay = { gross: number; ssBase: number; ss: number; paid: number };
 
+/** The month's pay: gross with duodécimos, the SS base and contribution, and everything paid out before IRS and SS. */
+function monthlyPay(input: Input, meal: Meal): MonthlyPay {
   const twelfths = roundCents((input.twelfthsShare * input.grossMonthly) / MONTHS);
   const gross = roundCents(input.grossMonthly + twelfths + input.overtime + input.otherIrsSs + input.otherIrsOnly);
   const ssBase = roundCents(gross - input.otherIrsOnly + meal.taxable);
   const ss = roundCents(ssBase * input.ssRate);
   const paid = roundCents(gross + meal.exempt + meal.taxable + input.otherExempt);
+  return { gross, ssBase, ss, paid };
+}
 
-  const monthNet = (november: boolean): number =>
-    roundCents(paid - ss - monthIrs(irsParts, november, eligible, rules));
-  const irs = monthIrs(irsParts, input.period === 'november', eligible, rules);
+/** Monthly cost to the employer, and for the year: twelve months plus the lump subsídios with their SS. */
+function employerCost(pay: MonthlyPay, lumpGross: number): { monthly: number; annual: number } {
+  const monthly = roundCents(pay.paid + roundCents(pay.ssBase * SS_EMPLOYER_RATE));
+  const annual = roundCents(MONTHS * monthly + lumpGross + roundCents(lumpGross * SS_EMPLOYER_RATE));
+  return { monthly, annual };
+}
+
+export function simulate(input: Input, rules: RegionRules): Result {
+  const table = rules.tables[tableId(input)];
+  const meal = mealSplit(input);
+  const r = roundCents(input.grossMonthly + input.otherIrsSs + input.otherIrsOnly + meal.taxable);
+  // Each region's November despacho n.º 3: no relief above the table's penultimate-bracket limit.
+  const eligible = r <= penultimateLimit(table);
+  const irsParts = irsComponents(r, table, input, rules);
+  const pay = monthlyPay(input, meal);
   const lump = lumpSubsidies(input, irsParts.subsidy);
-  const employerCostMonthly = roundCents(paid + roundCents(ssBase * SS_EMPLOYER_RATE));
+  const cost = employerCost(pay, lump.gross);
+
+  const monthIrsFor = (november: boolean): number => monthIrs(irsParts, november, eligible, rules);
+  const monthNet = (november: boolean): number => roundCents(pay.paid - pay.ss - monthIrsFor(november));
+  const irs = monthIrsFor(input.period === 'november');
 
   return {
     table: table.id,
     bracket: bracketAt(r, table, input.dependents, rules),
     remuneration: r,
-    gross,
+    gross: pay.gross,
     mealExempt: meal.exempt,
     mealTaxable: meal.taxable,
     exempt: input.otherExempt,
-    socialSecurity: ss,
+    socialSecurity: pay.ss,
     irs,
     net: monthNet(input.period === 'november'),
     annualGross: annualGross(input),
     annualNet: roundCents((MONTHS - 1) * monthNet(false) + monthNet(true) + lump.net),
-    employerCostMonthly,
-    employerCostAnnual: roundCents(
-      MONTHS * employerCostMonthly + lump.gross + roundCents(lump.gross * SS_EMPLOYER_RATE),
-    ),
-    effectiveIrsRate: irs / (gross + meal.taxable || 1),
+    employerCostMonthly: cost.monthly,
+    employerCostAnnual: cost.annual,
+    effectiveIrsRate: irs / (pay.gross + meal.taxable || 1),
   };
 }

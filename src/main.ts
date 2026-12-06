@@ -1,6 +1,7 @@
 import { simulate, type Input, type Result } from './calc';
 import { RULES } from './rules';
 import { SS_EMPLOYEE_RATE } from './rules/pt-2026';
+import { penultimateLimit } from './rules/table';
 import { parseInput, type FieldErrors, type RawInput } from './parse';
 import { fillForm, toQuery } from './share';
 import './style.css';
@@ -119,8 +120,8 @@ function renderBreakdown(r: Result, input: Input): void {
 function bracketRange(r: Result, input: Input): string {
   const { upTo } = r.bracket;
   if (Number.isFinite(upTo)) return `até ${eur.format(upTo)}`;
-  const bands = RULES[input.region].tables[r.table].brackets;
-  return `acima de ${eur.format(bands[bands.length - 2].upTo)}`;
+  const table = RULES[input.region].tables[r.table];
+  return `acima de ${eur.format(penultimateLimit(table))}`;
 }
 
 function renderDetails(r: Result, input: Input): void {

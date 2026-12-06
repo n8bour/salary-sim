@@ -23,8 +23,24 @@ function inRange(value: number, min: number, max: number, integer: boolean): boo
   return Number.isFinite(value) && value >= min && value <= max && (!integer || Number.isInteger(value));
 }
 
-export function parseInput(raw: RawInput): ParseResult {
-  const errors: FieldErrors = {};
+const CHOICE_FIELDS = ['region', 'maritalStatus', 'mealType', 'twelfthsShare', 'period'] as const;
+const CHOICE_ERROR = 'Escolha uma opção.';
+
+type Choices = {
+  region: Region;
+  maritalStatus: MaritalStatus;
+  mealType: MealType;
+  twelfthsShare: TwelfthsShare;
+  period: Period;
+};
+type Money = Pick<Input, (typeof MONEY_FIELDS)[number]>;
+type Counts = Pick<Input, 'dependents' | 'disabledDependents' | 'workDays'>;
+
+function check(errors: FieldErrors, field: keyof Input, valid: boolean, message: string): void {
+  if (!valid) errors[field] = message;
+}
+
+function parseMoney(raw: RawInput, errors: FieldErrors): Money {
   const money = {
     grossMonthly: toNumber(raw.grossMonthly),
     mealPerDay: toNumber(raw.mealPerDay),
@@ -33,48 +49,67 @@ export function parseInput(raw: RawInput): ParseResult {
     otherIrsOnly: toOptionalNumber(raw.otherIrsOnly),
     otherExempt: toOptionalNumber(raw.otherExempt),
   };
-  const dependents = toNumber(raw.dependents);
-  const disabledDependents = toOptionalNumber(raw.disabledDependents);
-  const workDays = toNumber(raw.workDays);
-  const ssPercent = toNumber(raw.ssRate);
-  const region = choose(REGIONS, raw.region);
-  const maritalStatus = choose(MARITAL, raw.maritalStatus);
-  const mealType = choose(MEAL, raw.mealType);
-  const twelfthsShare = choose(SHARES, raw.twelfthsShare);
-  const period = choose(PERIODS, raw.period);
+  for (const field of MONEY_FIELDS) check(errors, field, inRange(money[field], 0, Infinity, false), 'Indique um valor ≥ 0.');
+  return money;
+}
 
-  for (const field of MONEY_FIELDS) {
-    if (!inRange(money[field], 0, Infinity, false)) errors[field] = 'Indique um valor ≥ 0.';
-  }
-  if (!inRange(dependents, 0, 10, true)) errors.dependents = 'Número inteiro entre 0 e 10.';
-  if (!inRange(disabledDependents, 0, dependents, true)) {
-    errors.disabledDependents = 'Número inteiro entre 0 e o número de dependentes.';
-  }
-  if (!inRange(workDays, 0, 23, true)) errors.workDays = 'Número inteiro entre 0 e 23.';
-  if (!inRange(ssPercent, 0, 100, false)) errors.ssRate = 'Indique uma percentagem entre 0 e 100.';
-  if (!region) errors.region = 'Escolha uma opção.';
-  if (!maritalStatus) errors.maritalStatus = 'Escolha uma opção.';
-  if (!mealType) errors.mealType = 'Escolha uma opção.';
-  if (twelfthsShare === undefined) errors.twelfthsShare = 'Escolha uma opção.';
-  if (!period) errors.period = 'Escolha uma opção.';
+function parseCounts(raw: RawInput, errors: FieldErrors): Counts {
+  const counts = {
+    dependents: toNumber(raw.dependents),
+    disabledDependents: toOptionalNumber(raw.disabledDependents),
+    workDays: toNumber(raw.workDays),
+  };
+  check(errors, 'dependents', inRange(counts.dependents, 0, 10, true), 'Número inteiro entre 0 e 10.');
+  check(errors, 'workDays', inRange(counts.workDays, 0, 23, true), 'Número inteiro entre 0 e 23.');
+  check(
+    errors,
+    'disabledDependents',
+    inRange(counts.disabledDependents, 0, counts.dependents, true),
+    'Número inteiro entre 0 e o número de dependentes.',
+  );
+  return counts;
+}
 
-  const incomplete = !region || !maritalStatus || !mealType || twelfthsShare === undefined || !period;
-  if (incomplete || Object.keys(errors).length > 0) return { ok: false, errors };
+/** The employee SS rate as a fraction, from the percentage typed in. */
+function parseSsRate(raw: RawInput, errors: FieldErrors): number {
+  const percent = toNumber(raw.ssRate);
+  check(errors, 'ssRate', inRange(percent, 0, 100, false), 'Indique uma percentagem entre 0 e 100.');
+  return percent / 100;
+}
+
+const isComplete = (picked: { [K in keyof Choices]: Choices[K] | undefined }): picked is Choices =>
+  Object.values(picked).every((value) => value !== undefined);
+
+/** The select fields; undefined when any of them holds none of its options. */
+function parseChoices(raw: RawInput, errors: FieldErrors): Choices | undefined {
+  const picked = {
+    region: choose(REGIONS, raw.region),
+    maritalStatus: choose(MARITAL, raw.maritalStatus),
+    mealType: choose(MEAL, raw.mealType),
+    twelfthsShare: choose(SHARES, raw.twelfthsShare),
+    period: choose(PERIODS, raw.period),
+  };
+  for (const field of CHOICE_FIELDS) check(errors, field, picked[field] !== undefined, CHOICE_ERROR);
+  return isComplete(picked) ? picked : undefined;
+}
+
+export function parseInput(raw: RawInput): ParseResult {
+  const errors: FieldErrors = {};
+  const money = parseMoney(raw, errors);
+  const counts = parseCounts(raw, errors);
+  const ssRate = parseSsRate(raw, errors);
+  const choices = parseChoices(raw, errors);
+
+  if (!choices || Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
     input: {
       ...money,
-      region,
-      ssRate: ssPercent / 100,
-      maritalStatus,
-      dependents,
+      ...counts,
+      ...choices,
+      ssRate,
       disabled: raw.disabled !== undefined,
       spouseDisabled: raw.spouseDisabled !== undefined,
-      disabledDependents,
-      mealType,
-      workDays,
-      twelfthsShare,
-      period,
     },
   };
 }

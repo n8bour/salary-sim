@@ -203,15 +203,6 @@ describe('November 2026 relief (Despacho 12523-A/2026)', () => {
     expect(r.irs).toBe(50.07);
     expect(r.net).toBe(1284.93);
   });
-
-  it.each([CONTINENTE_2026, ACORES_2026, MADEIRA_2026])(
-    '$region: relief limit of each table is the upper limit of its penultimate bracket',
-    (rules) => {
-      for (const table of Object.values(rules.tables)) {
-        expect(rules.novemberRelief.maxRemunerationByTable[table.id]).toBe(table.brackets.at(-2)?.upTo);
-      }
-    },
-  );
 });
 
 describe('employer cost', () => {
