@@ -1,5 +1,5 @@
 import { simulate, type Result } from './calc';
-import { SS_EMPLOYEE_RATE } from './rules/pt-2026';
+import { CONTINENTE_2026, SS_EMPLOYEE_RATE } from './rules/pt-2026';
 import { parseInput, type FieldErrors, type RawInput } from './parse';
 import './style.css';
 
@@ -23,7 +23,9 @@ let frame = 0;
 
 function readForm(): RawInput {
   const entries = [...new FormData(form)].map(([name, value]) => [name, String(value)]);
-  return Object.fromEntries(entries);
+  const fields = Object.fromEntries(entries);
+  const twelfthsShare = fields.twelfths === undefined ? '0' : '2';
+  return { region: 'continente', ssRate: '11', period: 'regular', twelfthsShare, ...fields };
 }
 
 function showErrors(errors: FieldErrors): void {
@@ -108,7 +110,7 @@ function render(): void {
   showErrors(parsed.ok ? {} : parsed.errors);
   results.classList.toggle('is-invalid', !parsed.ok);
   invalidEl.hidden = parsed.ok;
-  if (parsed.ok) renderResult(simulate(parsed.input), parsed.input.twelfths);
+  if (parsed.ok) renderResult(simulate(parsed.input, CONTINENTE_2026), parsed.input.twelfthsShare > 0);
 }
 
 form.addEventListener('input', render);
