@@ -24,6 +24,6 @@ Run `check` and `test` before committing.
 
 ## Deploy
 
-`npm run build && npx wrangler deploy` deploys the Worker `salary-sim` from `wrangler.jsonc`. Ask before deploying or pushing.
+`npm run build && npx wrangler deploy` deploys the Worker `salary-sim` from `wrangler.jsonc`. Every push to `master` also deploys through `.github/workflows/deploy.yml`, so a push is a deploy. Ask before deploying or pushing.
 
 Production URL is https://salary-sim.n8b0ur.dev (custom domain route in `wrangler.jsonc`, `workers_dev: false`). Do not re-enable workers.dev. Never add or change a route, custom domain or workers.dev setting without first asking the user for the domain and offering suggestions.

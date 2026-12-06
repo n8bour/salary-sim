@@ -38,7 +38,9 @@ npm run build    # production build to dist/
 
 ## Deploy
 
-Cloudflare Workers static assets, configured in `wrangler.jsonc`.
+Cloudflare Workers static assets, configured in `wrangler.jsonc`. Every push to `master` deploys through `.github/workflows/deploy.yml` after check, tests and build pass; the workflow can also be run by hand from the Actions tab. It needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+Manual deploy:
 
 ```sh
 npm run build
